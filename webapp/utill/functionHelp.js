@@ -1,0 +1,405 @@
+sap.ui.define(["sap/ui/model/json/JSONModel",], function (JSONModel) {
+    "use strict";
+
+    return {
+        valueHelpStru: function(sName){
+            var result = {
+                title:"",
+                vPath_f4:"",
+                aCol:[]
+            }
+            switch (sName) {
+                case "Plant":
+                    result.title = "Plant";
+                    result.vPath_f4 = "/PlantHelpSet";
+                    result.aCol = [{ Label: "Plant", FieldName: "Plant", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                    { Label: "Name", FieldName: "Name", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    { Label: "City", FieldName: "City", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                ];
+                 break;
+                 case "Supplier":
+                    result.title = "Supplier";
+                    result.vPath_f4 = "/SupplierHelpSet";
+                    result.aCol = [{ Label: "Supplier", FieldName: "Supplier", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                    { Label: "Name", FieldName: "Name", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    { Label: "City", FieldName: "City", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                ];
+                 break;
+                case "QueueType":
+                    result.title = "QueueType";
+                    result.vPath_f4 = "/QueueTypeHelpSet";
+                    result.aCol = [{ Label: "Supplier", FieldName: "Supplier", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                    { Label: "Name", FieldName: "Name", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    { Label: "Supplier", FieldName: "Supplier", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    ];
+                    break;
+                case "Department":
+                case "DepartmentTo":
+                    result.title = "Department";
+                    result.vPath_f4 = "/DepartHelpSet";
+                    result.aCol = [{ Label: "CompanyCode", FieldName: "CompanyCode", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    { Label: "Department", FieldName: "Department", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                    ];
+                    break;
+              }
+
+
+              return result;
+        },
+
+        ValueHelpShow: async function (title, vPath_f4, aCol, oModel, oFilters_Odata) {
+            return new Promise(function (resolve, reject) {
+                var Value_select;
+                var that = this;
+                //Set template field
+                var list_f4 = new sap.m.ColumnListItem();
+                var acells = [];
+                var aUicells = [];
+                var aFilterItems = [];
+                var aKey = "";
+                var aKeyDesc = "";
+                for (const val of aCol) {
+                    var path_f = "MD_F4>" + val.FieldName;
+                    var oColumn = new sap.ui.table.Column();
+                    //For Mobile
+                    if (val.Type === "QTY") {
+                        acells.push(new sap.m.Text({
+                            text: {
+                                path: path_f,
+                                type: 'sap.ui.model.odata.type.Decimal',
+                                constraints: {
+                                    displayFormat: 'float',
+                                    precision: 18,
+                                    scale: 3,
+                                    nullable: true
+                                },
+                                formatOptions: {
+                                    preserveDecimals: true
+                                }
+                            }
+                        }));
+    
+                        oColumn = new sap.ui.table.Column({
+                            label: new sap.m.Label({ text: val.Label }),
+                            template: new sap.m.Text({
+                                text: {
+                                    path: path_f,
+                                    type: 'sap.ui.model.odata.type.Decimal',
+                                    constraints: {
+                                        displayFormat: 'float',
+                                        precision: 18,
+                                        scale: 3,
+                                        nullable: true
+                                    },
+                                    formatOptions: {
+                                        preserveDecimals: true
+                                    }
+                                }
+                            }),
+                            width: "100px"
+                        });
+                    }
+                    else {
+                        acells.push(new sap.m.Text({ text: { path: path_f } }));
+    
+                        oColumn = new sap.ui.table.Column({
+                            label: new sap.m.Label({ text: val.Label }),
+                            template: new sap.m.Text({
+                                text: {
+                                    path: path_f,
+                                }
+                            }),
+                            width: "100px"
+                        });
+                    }
+    
+                    //For Other
+    
+                    aUicells.push(oColumn);
+    
+    
+    
+                    //Set Item Filter
+                    if (val.Filter === "X") {
+                        aFilterItems.push(new sap.ui.comp.filterbar.FilterGroupItem({ groupTitle: "foo", groupName: "gn1", name: val.FieldName, label: val.Label, control: new sap.m.Input({ name: val.FieldName }) }));
+                    }
+    
+    
+                    //Get Kes select
+                    if (val.Key === "X") {
+                        if (aKey === "") {
+                            aKey = val.FieldName;
+                        }
+                        else {
+                            aKeyDesc = val.FieldName;
+                        }
+    
+                    }
+    
+                }
+    
+                if (aKeyDesc === "") {
+                    aKeyDesc = aKey;
+                }
+    
+                list_f4 = new sap.m.ColumnListItem({
+                    type: sap.m.ListType.Active,
+                    cells: acells,
+                });
+    
+                // Create a TableSelectDialog instance
+                // if (!this._oValueHelpDialog) {
+                var _oValueHelpDialog = new sap.ui.comp.valuehelpdialog.ValueHelpDialog({
+                    supportMultiselect: false,
+                    // supportRanges: true, 
+                    supportRangesOnly: false,
+                    // stretch: sap.ui.Device.system.phone,
+                    key: aKey,
+                    keys: aKey,
+                    descriptionKey: aKeyDesc,
+                    title: title,
+                    // basicSearchText: "Test",
+                    // maxConditions: 10,
+                    filterMode: false,
+                    ok: function (oEvent) {
+                        var oTable = oEvent.getSource().getTable();
+                        // var aTokens = oEvent.getParameter("tokens");
+                        // console.log("D", aTokens[0].getKey());
+                        if (oTable.bindRows) {
+    
+                            var aSelectedIndices = oTable.getSelectedIndices();
+                            if (aSelectedIndices.length > 0) {
+                                var select_item = [];
+                                for (var i = 0; i < aSelectedIndices.length; i++) {
+                                    // Retrieve the data from the model using the binding context
+                                    var path = oTable.getContextByIndex(aSelectedIndices[i]).sPath;
+                                    var row = oTable.getModel("MD_F4").getProperty(path);
+                                    if (row.hasOwnProperty("GroupName") || row.isSum) {
+                                        continue;
+                                    }
+                                    select_item.push(row);
+                                }
+    
+                                Value_select = select_item;
+                            }
+                        }
+                        else {
+                            var oSelectedItem = oTable.getSelectedItems();
+                            if (oSelectedItem) {
+    
+                                var aVal = [];
+                                oSelectedItem.forEach(val => {
+                                    var val_get = val.getBindingContext("MD_F4").getProperty();
+                                    aVal.push(val_get);
+    
+                                });
+                                // console.log("D", aVal);
+                                Value_select = aVal;
+                            }
+                        }
+    
+                        resolve(Value_select);
+    
+                        // oInput.setTokens(aTokens);
+                        this.close();
+                    },
+                    cancel: function () {
+                        this.close();
+                    }
+                });
+                // }
+    
+                var oFilterBar = new sap.ui.comp.filterbar.FilterBar({
+                    advancedMode: true,
+                    // filterBarExpanded: false,
+                    filterBarExpanded: false,
+                    isRunningInValueHelpDialog: true,
+                    basicSearch: new sap.m.SearchField({ showSearchButton: false }).attachSearch(function () {
+                        oFilterBar.search();
+                    }),
+                    // showGoOnFB: !sap.ui.Device.system.phone,
+                    filterGroupItems: aFilterItems,
+                    search: function (oEvt) {
+                        var sSearchQuery = oEvt.oSource.getBasicSearchValue();
+                        var aSelectionSet = oEvt.getParameter("selectionSet");
+    
+                        var aFilters = aSelectionSet.reduce(function (aResult, oControl) {
+                            if (oControl.getValue()) {
+                                aResult.push(new Filter({
+                                    path: oControl.getName(),
+                                    operator: FilterOperator.Contains,
+                                    value1: oControl.getValue().toString()
+                                }));
+                            }
+    
+                            return aResult;
+                        }, []);
+    
+                        var filterB = [];
+                        for (const val of aCol) {
+                            if (val.Filter === "X") {
+                                filterB.push(new Filter({ path: val.FieldName, operator: FilterOperator.Contains, value1: sSearchQuery }));
+                            }
+                        }
+    
+                        aFilters.push(new Filter({
+                            filters: filterB,
+                            and: false
+                        }));
+    
+    
+                        _oValueHelpDialog.getTableAsync().then(function (oTable) {
+                            oTable.setBusy(true);
+                            if (oTable.bindRows) {
+                                oTable.getBinding("rows").filter(aFilters);
+                            }
+                            if (oTable.bindItems) {
+                                oTable.getBinding("items").filter(aFilters);
+                            }
+    
+                            // This method must be called after binding update of the table.
+                            _oValueHelpDialog.update();
+                            oTable.setBusy(false);
+                        });
+                    }
+    
+                });
+    
+    
+                _oValueHelpDialog.setFilterBar(oFilterBar);
+    
+                _oValueHelpDialog.setBusy(true);
+                _oValueHelpDialog.getTableAsync().then(async function (oTable) {
+                    // oTable.setBusy(true);
+    
+                    // Set the model for the table
+    
+    
+    
+                    var JsModel = oTable.getModel("MD_F4");
+                    if (!JsModel) {
+                        var oJSONModel = new JSONModel();
+                        oTable.setModel(oJSONModel, "MD_F4");
+                    }
+                    var oJsModelF4 = oTable.getModel("MD_F4");
+    
+                    // oFilters.push(new Filter("Plant", FilterOperator.EQ, data.Plant));
+                    oModel.read(vPath_f4, {
+                        filters: oFilters_Odata,
+                        success: function (oData, oResponse) {
+                            // resolve(oData);
+                            oJsModelF4.setProperty("/itemf4", oData.results);
+                            oJsModelF4.refresh(true);
+                            _oValueHelpDialog.setBusy(false);
+                            //console.log("Unexpand ", oResponse);
+                        },
+                        error: function (oError) {
+                            reject(oError);
+                            _oValueHelpDialog.setBusy(false);
+                        }
+                    });
+                    // that.readDataWithFilter(oModel, vPath_f4, [oFilters_Odata], false).then(function (oData) {
+                    // 	oJsModelF4.setProperty("/itemf4", oData.results);
+                    // 	oJsModelF4.refresh(true);
+                    // 	_oValueHelpDialog.setBusy(false);
+                    // });
+    
+                    // oTable.setModel(this.oProductsModel);
+                    if (oTable.getColumns().length > 0) {
+                        oTable.removeAllColumns();
+                    }
+                    // For Desktop and tabled the default table is sap.ui.table.Table
+                    if (oTable.bindRows) {
+                        // Bind rows to the ODataModel and add columns
+                        oTable.bindAggregation("rows", {
+                            path: "MD_F4>/itemf4",
+                            events: {
+                                dataReceived: function () {
+                                    _oValueHelpDialog.update();
+                                }
+                            }
+                        });
+    
+                        for (const val of aCol) {
+                            var path_f = "MD_F4>" + val.FieldName;
+                            var oColumn = new sap.ui.table.Column();
+                            //For Mobile
+                            if (val.Type === "QTY") {
+    
+                                oColumn = new sap.ui.table.Column({
+                                    label: new sap.m.Label({ text: val.Label }),
+                                    template: new sap.m.Text({
+                                        text: {
+                                            path: path_f,
+                                            type: 'sap.ui.model.odata.type.Decimal',
+                                            constraints: {
+                                                displayFormat: 'float',
+                                                precision: 18,
+                                                scale: 3,
+                                                nullable: true
+                                            },
+                                            formatOptions: {
+                                                preserveDecimals: true
+                                            }
+                                        }
+                                    }),
+                                    width: "auto"
+                                });
+                            }
+                            else {
+    
+                                oColumn = new sap.ui.table.Column({
+                                    label: new sap.m.Label({ text: val.Label }),
+                                    template: new sap.m.Text({
+                                        text: {
+                                            path: path_f,
+                                        }
+                                    }),
+                                    width: "auto"
+                                });
+                            }
+    
+                            oTable.addColumn(oColumn);
+                        }
+                    }
+    
+                    // For Mobile the default table is sap.m.Table
+                    if (oTable.bindItems) {
+                        // Bind items to the ODataModel and add columns
+    
+    
+                        oTable.bindAggregation("items", {
+                            path: "MD_F4>/itemf4",
+                            template: list_f4,
+                            events: {
+                                dataReceived: function () {
+                                    _oValueHelpDialog.update();
+                                }
+                            }
+                        });
+    
+                        for (const val of aCol) {
+                            var oColumn = new sap.m.Column({
+                                //id: sName,
+                                // width: "5rem",
+                                header: new sap.m.Label({
+                                    text: val.Label
+                                }),
+                                hAlign: "Begin",
+    
+                            });
+                            oTable.addColumn(oColumn);
+                        }
+                    }
+                    _oValueHelpDialog.update();
+                    // that._oValueHelpDialog.setBusy(false);
+                }.bind(this));
+    
+    
+                _oValueHelpDialog.open();
+    
+            });
+        },
+
+    };
+});

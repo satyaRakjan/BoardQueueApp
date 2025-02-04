@@ -1,0 +1,783 @@
+sap.ui.define([
+    "sap/ui/model/json/JSONModel",
+    "sap/ui/Device",
+], 
+function (JSONModel, Device,) {
+    "use strict";
+    // {
+    //     Name : "ReFetch",
+    //     Key : false,
+    //     Type : String,
+    //     Filter : true,
+    //     Visible : false,
+    //     Label : "Filter Table",
+    //     TableConfig:{
+    //         RowType :"CheckBox",
+    //         Importance:"High",
+    //         hAlign:"Center",
+    //     },
+    //     FilterConfig:{
+    //         Goup:"Second",
+    //         FilterType :"CheckBox",
+    //         visibleInFilterBar:true,
+    //     }
+    // },
+    const UsedList = [
+      {
+        Name : "Status",
+        Key : false,
+        Type : String,
+        Filter : true,
+        Visible : true,
+        Label : "Status",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:false
+        }
+    },{
+        Name : "StatusColor",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : true,
+        Label : "Status Color",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            
+        }
+    },{
+        Name : "Queue",
+        Key : true,
+        Type : String,
+        Filter : true,
+        Visible : true,
+        Label : "Queue No.",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"First",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:false
+        }
+    },{
+        Name : "CompanyCode",
+        Key : true,
+        Type : String,
+        Filter : true,
+        Visible : true,
+        Label : "Company Code",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:false
+        }
+    },{
+        Name : "CompanyName",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : true,
+        Label : "Company Name",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+        }
+    },{
+        Name : "QueueType",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Queue Type",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"First",
+            FilterType :"Text",
+            visibleInFilterBar:true,
+        }
+    },{
+        Name : "QueueTypeDesc",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Queue Type Description",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+        }
+    },{
+        Name : "QueueDate",
+        Key : false,
+        Type : String,
+        Filter : true,
+        Visible : true,
+        Label : "Queue Date",
+        TableConfig:{
+            RowType :"Date",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"First",
+            FilterType :"Date",
+            visibleInFilterBar:true,
+            customControl:true
+        }
+    },{
+        Name : "LoadDate",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Load Date",
+        TableConfig:{
+            RowType :"Date",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "QueueTime",
+        Key : false,
+        Type : String,
+        Filter : true,
+        Visible : true,
+        Label : "Queue Time",
+        TableConfig:{
+            RowType :"Time",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"First",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:true
+        }
+    },{
+        Name : "QueueTimeTo",
+        Key : false,
+        Type : String,
+        Filter : true,
+        Visible : true,
+        Label : "Queue Time To",
+        TableConfig:{
+            RowType :"Time",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"First",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:true
+        }
+    },{
+        Name : "Shipcond",
+        Key : false,
+        Type : String,
+        Filter : true,
+        Visible : true,
+        Label : "Shp.Cond.",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:false
+        }
+    },{
+        Name : "ShipcondDesc",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Shp.Cond. Desc",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "VehicleName",
+        Key : false,
+        Type : String,
+        Filter : true,
+        Visible : true,
+        Label : "Vehicle Name",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:false
+        }
+    },{
+        Name : "Supplier",
+        Key : false,
+        Type : String,
+        Filter : true,
+        Visible : true,
+        Label : "Supplier",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:true
+        }
+    },{
+        Name : "SupplierName",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : true,
+        Label : "Supplier Name",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "Customer",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : true,
+        Label : "Customer",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:true,
+            customControl:false
+        }
+    },{
+        Name : "CustomerName",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : true,
+        Label : "Customer Name",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "Shipto",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Ship-to Party",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "ShiptoName",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Ship-to Name",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "Material",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Material",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:true,
+            customControl:false
+        } 
+    },{
+        Name : "MaterialDes",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Material.Desc",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "MatFullDes",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Mat. Full Desc.",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "CarrierType",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Carrier Type",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "LicensePlate",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "License Plate",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "DriverCode",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Driver Code",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "DriverName",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Driver Name",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+        }
+    },{
+        Name : "Plant",
+        Key : true,
+        Type : String,
+        Filter : true,
+        Visible : true,
+        Label : "Plant",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"First",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:false
+        }
+    },{
+        Name : "PlantName",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Plant Name",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "ToPlant",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "To Plant",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "ToPlantName",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "To PlantName",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "TransportGrp",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Trans Group",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "TransportGrpDesc",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Trans Group Desc.",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "CreateBy",
+        Key : false,
+        Type : String,
+        Filter : true,
+        Visible : true,
+        Label : "Create By",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"First",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:false
+        }
+    },{
+        Name : "Sender",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Sender",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "DepartFrom",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Department From",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "DepartTo",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "Department To",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "Remark",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : true,
+        Label : "Remark",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "ETADate",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "ETA Date",
+        TableConfig:{
+            RowType :"Date",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "ETDDate",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "ETD Date",
+        TableConfig:{
+            RowType :"Date",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "RefDocNo",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "RefDoc No.",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "RefDocDate",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
+        Label : "RefDoc Date",
+        TableConfig:{
+            RowType :"Date",
+            Importance:"None",
+            hAlign:"Center",
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    }];
+
+
+    return {
+        "UsedList" : UsedList
+    } ;
+});

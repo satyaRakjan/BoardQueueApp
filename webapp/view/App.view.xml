@@ -1,0 +1,8 @@
+<mvc:View controllerName="zobre.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m" xmlns:f="sap.f">
+      <App id="App">
+      <!-- List>/ProductionOrderListSet -->
+      <f:FlexibleColumnLayout  id="fcl" stateChange="onStateChanged"  layout="{Layout>/layout}"></f:FlexibleColumnLayout>
+    </App>
+</mvc:View>

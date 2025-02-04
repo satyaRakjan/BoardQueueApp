@@ -1,0 +1,165 @@
+<mvc:View controllerName="zobre.controller.Detail" xmlns:f="sap.f" xmlns:sap.ui.fl="sap.ui.fl"
+	xmlns:mvc="sap.ui.core.mvc" displayBlock="true" xmlns:layout="sap.ui.layout"
+	xmlns:p13n="sap.m.p13n" xmlns:core="sap.ui.core" xmlns:ui="sap.ui.table"
+	xmlns:smartVariantManagement="sap.ui.comp.smartvariants" xmlns:table="sap.ui.table"
+	xmlns="sap.m">
+	<f:DynamicPage id="Detail" showFooter="false" preserveHeaderStateOnScroll="true"
+		fitContent="true">
+		<f:title>
+			<f:DynamicPageTitle id="DetailTitle">
+				<f:expandedHeading>
+					<VBox id="expanVBox" class="sapUiTinyMargin">
+						<Title id="expanTitle" text="{Detail>/Detail/Queue}" wrapping="true" />
+						<HBox id="_IDGenHBox1"  renderType="Bare">
+								<Label id="expanLabelCompanyCode" design="Bold"   text="Company Code: " />
+								<Text id="expanTextCompanyCode" text="{Detail>/Detail/CompanyCode}" />
+						</HBox>
+						<HBox id="_IDGenHBox2"  renderType="Bare">
+								<Label id="expanLabelQueueDate" design="Bold"  text="Queue Date: " />
+								<Text id="expanTextQueueDate" 	text="{path: 'Detail>/Detail/QueueDate',type: 'sap.ui.model.odata.type.Date',constraints: { displayFormat: 'Date' }}"/>
+						</HBox>
+						<HBox id="_IDGenHBox3"  renderType="Bare">
+								<Label id="expanLabelTimePlant" design="Bold"  text="เวลาถึงโรงงาน: " />
+								<Text id="expanTextTimePlant" 	text="{path: 'Detail>/Detail/QueueTime',type: 'sap.ui.model.odata.type.Time',constraints: { displayFormat: 'Time' }}"/>
+						</HBox>
+						<HBox id="_IDGenHBox4"  renderType="Bare">
+								<Label id="expanLabelTimeCustomer" design="Bold"  text="เวลาถึงลูกค้า " />
+								<Text id="expanTextTimeCustomer" 	text="{path: 'Detail>/Detail/QueueTimeTo',type: 'sap.ui.model.odata.type.Time',constraints: { displayFormat: 'Time' }}"/>
+						</HBox>
+						<HBox id="_IDGenHBox5"  renderType="Bare">
+								<Label id="expanLabelCustomerCode" design="Bold"  text="รหัสลูกค้า:" />
+								<!-- <Text id="expanTextTimeCustomer" 	text="{path: 'Detail>/Detail/QueueTimeTo',type: 'sap.ui.model.odata.type.Time',constraints: { displayFormat: 'Time' }}"/> -->
+						</HBox>
+						<HBox id="_IDGenHBox6"  renderType="Bare">
+								<Label id="expanLabelVehicleType" design="Bold"  text="ประเภทรถ:" />
+								<!-- <Text id="expanTextTimeCustomer" 	text="{path: 'Detail>/Detail/QueueTimeTo',type: 'sap.ui.model.odata.type.Time',constraints: { displayFormat: 'Time' }}"/> -->
+						</HBox>
+						<HBox id="_IDGenHBox7"  renderType="Bare">
+								<Label id="expanLabelVehicleName" design="Bold"  text="ทะเบียนรถ:" />
+								<Text id="expanTextVehicleName" 	text="{path: 'Detail>/Detail/VehicleName'}"/>
+						</HBox>
+						<HBox id="_IDGenHBox8"  renderType="Bare">
+								<Label id="expanLabelRemark" design="Bold"  text="หมายเหตุ:" />
+									<Text id="expanTextRemark" text="{Detail>/Detail/Remark}" />
+						</HBox>
+					
+					
+					</VBox>
+				</f:expandedHeading>
+				<f:snappedHeading>
+					<VBox id="snapVBox" >
+					 <Title id="snapTitle" text="{Detail>/Detail/Queue}" wrapping="true" />
+					</VBox>
+				</f:snappedHeading>
+				<f:actions>
+					<OverflowToolbar id="otbSubheader" style="Clear">
+					<ToolbarSpacer id="_IDGenToolbarSpacer"/>
+					<Button id="EditBtn" text="Edit"
+						type="Default" 
+						icon="sap-icon://edit"
+						press="onTECOPress">
+					</Button>
+					<Button id="SaveBtn" type="Emphasized"
+						text="Save"
+						icon="sap-icon://save"
+						press="_handlePost" />
+					</OverflowToolbar>
+
+
+				</f:actions>
+				<f:navigationActions>
+					<OverflowToolbarButton id="_IDGenOverflowToolbarButton" type="Transparent" icon="sap-icon://refresh"
+						tooltip="refresh" press="onRefreshBtn" />
+					<OverflowToolbarButton id="_IDGenOverflowToolbarButton1" type="Transparent" icon="sap-icon://full-screen"
+						tooltip="Full Screen" press="onFullScreen"
+						visible="{buttons>/fullScreen}" />
+					<OverflowToolbarButton id="_IDGenOverflowToolbarButton2" type="Transparent" icon="sap-icon://exit-full-screen"
+						tooltip="Exit Full Screen Mode" press="onExitFullScreen"
+						visible="{buttons>/exitFullScreen}" />
+					<OverflowToolbarButton id="_IDGenOverflowToolbarButton3" type="Transparent" icon="sap-icon://decline"
+						tooltip="Close" press="onClose" visible="{buttons>/close}" />
+				</f:navigationActions>
+			</f:DynamicPageTitle>
+		</f:title>
+		<f:header>
+
+			<f:DynamicPageHeader id="_IDGenDynamicPageHeader2" pinnable="true">
+				<HeaderContainer class="sapUiSmallMarginBottom" id="headerContainer2"
+					scrollStep="200" showDividers="false">
+					<p13n:Popup id="p13nPopup" title="My Custom View Settings" close="onCloseP13n"
+						warningText="Are you sure?">
+						<p13n:panels>
+							<p13n:SelectionPanel id="columnsPanel" title="Columns"
+								enableCount="true" showHeader="true" change="parseP13nState" />
+							<p13n:SortPanel id="sortPanel" title="Sort" change="parseP13nState" />
+							<p13n:GroupPanel id="groupPanel" title="Group" change="parseP13nState" />
+						</p13n:panels>
+					</p13n:Popup>
+
+				</HeaderContainer>
+			</f:DynamicPageHeader>
+		</f:header>
+		<f:content>
+			<IconTabBar
+				id="IconTabBar"
+				applyContentPadding="true"
+				select="IconTabSelect"
+				expanded="false"
+				stretchContentHeight="true"
+				class="sapUiResponsiveContentPadding">
+				<items>
+				  <IconTabFilter id="_IDGenIconTabFilter"
+						text="ITEM"
+						key="Item">
+	
+					<ui:Table id="detailTable"
+						selectionMode="MultiToggle"
+						paste="onPaste"
+						ariaLabelledBy="title">
+						<ui:extension>
+							<OverflowToolbar id="detailTabletoolbar" style="Clear">
+							    <!-- <Title id="titleItem" text="Persons"/> -->
+								<!-- <ToolbarSeparator id="_IDGenToolbarSeparator1"/> -->
+								<smartVariantManagement:SmartVariantManagement id="p13nVm" for="persoTable"/>
+								<ToolbarSpacer id="_IDGenToolbarSpacer2"/>
+								<Button id="ItemBen" icon="sap-icon://action-settings" press="openPersoDialog"/>
+							</OverflowToolbar>
+						</ui:extension>
+					</ui:Table>
+					
+					</IconTabFilter>
+					<IconTabFilter id="_IDGenIconTabFilter1"
+						text="ATTACHMENT"
+						key="Attach">
+						<!-- <table:TreeTable id="TableGR" rowSelectionChange="_onItemSelect"
+							enableColumnFreeze="true" rowMode="Auto"
+							columnMove="handleColumnMove"
+							rowActionCount="{parts:[{path: 'Detail>/Detail/OrderStatus'},{value:'false'}],formatter:'.formatrowAction'}">
+							<table:extension>
+								<OverflowToolbar id="_IDGenOverflowToolbar1">
+									<smartVariantManagement:SmartVariantManagement
+										id="VariantGR"
+										persistencyKey="VariantGRKey" />
+									<ToolbarSpacer id="_IDGenToolbarSpacer3" />
+									
+									<Button id="_IDGenButton3" icon="sap-icon://action-settings"
+										press="openPersoDialog" />
+								</OverflowToolbar>
+							</table:extension>
+						</table:TreeTable> -->
+					</IconTabFilter>
+				</items>
+			</IconTabBar>
+		</f:content>
+		<f:footer>
+			<OverflowToolbar id="_IDGenOverflowToolbar9">
+				<ToolbarSpacer id="_IDGenToolbarSpacer10" />
+				<!-- <Button id="_IDGenButton6" ariaHasPopup="Dialog" icon="sap-icon://alert"
+					text="{= ${Detail>/messageNoti}.length }"
+					visible="{= ${Detail>/messageNoti}.length > 0 }" type="Emphasized"
+					press="_onMessagePopoverPress" /> -->
+			</OverflowToolbar>
+		</f:footer>
+	</f:DynamicPage>
+
+</mvc:View>

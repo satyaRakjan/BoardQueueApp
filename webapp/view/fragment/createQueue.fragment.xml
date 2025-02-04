@@ -1,0 +1,73 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:f="sap.ui.layout.form"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:ndc="sap.ndc"
+	xmlns:ui="sap.ui.table"
+	xmlns:sf="sap.ui.comp.smartfield"
+	xmlns:core="sap.ui.core">
+	<Dialog
+		title="Create Queue"
+		id="createQueueDialog">
+		<content>
+		<f:Form id="FormCreateQueue"
+			editable="true">
+			<f:title>
+				<!-- <core:Title id="_IDGenTitle1" text="Address" /> -->
+			</f:title>
+			<f:layout>
+				<f:ResponsiveGridLayout id="_IDGenResponsiveGridLayout"
+					labelSpanXL="3"
+					labelSpanL="3"
+					labelSpanM="3"
+					labelSpanS="12"
+					adjustLabelSpan="false"
+					emptySpanXL="4"
+					emptySpanL="4"
+					emptySpanM="4"
+					emptySpanS="0"
+					columnsXL="1"
+					columnsL="1"
+					columnsM="1"
+					singleContainerFullSize="false" />
+			</f:layout>
+			</f:Form>
+			<!-- <Toolbar id="createQueueToolbar">
+			<Label id="_IDGenLabel1" text="Queue Date: " design="Bold"/>
+			<DatePicker width="8rem" id="QueueDate" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd"/>
+			<Label id="_IDGenLabel2" text="Queue Time From: " design="Bold" />
+			<TimePicker id="QueueTime" valueFormat="HH:mm:ss" width="8rem"/>
+			<Label id="_IDGenLabel3" text="Queue Time To: " design="Bold"/>
+			<TimePicker id="QueueTimeTo" valueFormat="HH:mm:ss" width="8rem"/>
+			<Label id="_IDGenLabel4" text="Department : " design="Bold"/>
+			<Input id="Department" name="Department" width="8rem" showValueHelp="true" valueHelpIconSrc="sap-icon://value-help"
+				valueHelpRequest="onValueRequest">
+			</Input>
+			<Label id="_IDGenLabel5" text="Department To : " design="Bold" />
+			<Input id="DepartmentTo" name="DepartmentTo" width="8rem" showValueHelp="true"
+				valueHelpIconSrc="sap-icon://value-help"
+				valueHelpRequest="onValueRequest"
+			/>
+			</Toolbar> -->
+			<ui:Table id="createQueueToolTable"
+				selectionMode="MultiToggle"
+				paste="onPaste"
+				ariaLabelledBy="title">
+				<ui:extension>
+					<OverflowToolbar id="_IDGenOverflowToolbar" style="Clear">
+						<Title id="title" text="Item"/>
+						<ToolbarSpacer id="_IDGenToolbarSeparator" />
+						<Button id="addItemQueue" text="New" press="_onAddItemQueue"  icon="sap-icon://add"/>
+
+					</OverflowToolbar>
+				</ui:extension>
+			</ui:Table>
+		</content>
+		<buttons>
+			<Button id="_addPoIDGenButtonCancel" text="Cancel" press="_onCancelCreate"
+				ariaHasPopup="Dialog" />
+			<Button id="_addPoIDGenButtonSave" type="Emphasized" text="OK" press="_onCreateQueue"
+				ariaHasPopup="Dialog" />
+		</buttons>
+	</Dialog>
+</core:FragmentDefinition>
