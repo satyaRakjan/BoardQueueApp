@@ -32,7 +32,7 @@ function (JSONModel, Device,ListTable,CreateQueueTable) {
         structure: function () {
             var Model = {
                 "UsedList" : ListTable.UsedList,
-                "createQueueForm": CreateQueueTable.createQueueForm,
+                "CreateQueueForm": CreateQueueTable.CreateQueueForm,
                 "CreateQueueTable": CreateQueueTable.CreateQueue
             }
             return Model

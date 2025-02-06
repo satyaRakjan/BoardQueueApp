@@ -2,6 +2,22 @@ sap.ui.define(["sap/ui/model/json/JSONModel",], function (JSONModel) {
     "use strict";
 
     return {
+        formatTime: function (sEvent) {
+        
+            // Split the time string into hours, minutes, and seconds
+            const [hours, minutes, seconds] = sEvent.split(":").map(Number);
+    
+            // Calculate the numeric representation (milliseconds since midnight)
+            const numericValue = (hours * 3600 + minutes * 60 + seconds) * 1000;
+    
+            // Construct the Edm.Time object
+            const edmTime = {
+              ms: numericValue,
+              __edmType: "Edm.Time",
+            };
+            
+            return edmTime;
+          },
         valueHelpStru: function(sName){
             var result = {
                 title:"",
@@ -9,6 +25,44 @@ sap.ui.define(["sap/ui/model/json/JSONModel",], function (JSONModel) {
                 aCol:[]
             }
             switch (sName) {
+                case "BaseUnit":
+                    result.title = "BaseUnit";
+                    result.vPath_f4 = "/MatAddUoMSet"
+                    result.aCol = [{ Label: "Material", FieldName: "Material", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    { Label: "UoM", FieldName: "UoM", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                    { Label: "UoMText", FieldName: "UoMText", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                     ];
+                     break;
+                    
+                case "CompanyCode":
+                    result.title = "QueueType";
+                    result.vPath_f4 = "/CompanyHelpSet"
+                    result.aCol = [{ Label: "CompanyCode", FieldName: "CompanyCode", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                    { Label: "CompanyName", FieldName: "CompanyName", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    { Label: "City", FieldName: "City", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                     ];
+                     break;
+                case "QueueType":
+                    result.title = "QueueType";
+                    result.vPath_f4 = "/QueueTypeHelpSet"
+                    result.aCol = [{ Label: "QueueType", FieldName: "QueueType", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                    { Label: "Description", FieldName: "Description", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                     ];
+                     break;
+                case "Shipcond":
+                    result.title = "ShipCond";
+                    result.vPath_f4 = "/ShipCondHelpSet"
+                    result.aCol = [{ Label: "ShipCond", FieldName: "ShipCond", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                    { Label: "Description", FieldName: "Description", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                     ];
+                     break;
+                case "Material":
+                result.title = "Material";
+                result.vPath_f4 = "/MaterialHelpSet"
+                result.aCol = [{ Label: "Material", FieldName: "Material", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                { Label: "Description", FieldName: "Description", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                 ];
+                 break;
                 case "Plant":
                     result.title = "Plant";
                     result.vPath_f4 = "/PlantHelpSet";

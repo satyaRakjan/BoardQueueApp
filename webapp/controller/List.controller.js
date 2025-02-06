@@ -14,7 +14,8 @@ sap.ui.define([
   "sap/ui/comp/smartvariants/PersonalizableInfo",
   "sap/ui/core/Fragment",
   "zobre/utill/functionHelp",
-], (Controller, History, fioriLibrary,JSONModel,Label,Text,Column,SessionStorageHelper,Filter,FilterOperator,formatDateInput,customVariant,PersonalizableInfo,Fragment,functionHelp) => {
+  "sap/m/MessageBox",
+], (Controller, History, fioriLibrary,JSONModel,Label,Text,Column,SessionStorageHelper,Filter,FilterOperator,formatDateInput,customVariant,PersonalizableInfo,Fragment,functionHelp,MessageBox) => {
   "use strict";
 
   var md_jsmodel = "jsModel";
@@ -35,25 +36,23 @@ sap.ui.define([
           this.oFilterBar = this.getView().byId("smartFilterBar");
 
           // this.oSmartVariantManagement = this.getView().byId("VariantList");
+          this._BidingFilter();
+
+          this.createDialog();
 
           this.oRouter = this.getOwnerComponent().getRouter();
           this.oRouter.attachRouteMatched(this.onRouteMatched, this);
           this.oRouter.attachBeforeRouteMatched(this.onBeforeRouteMatched, this);
           // dataModel.getData()
-          var oModel = new JSONModel({
-            QueueList:""
-          });
+      
           var JsModel = this.getView().getModel(md_jsmodel);
           if (!JsModel) {
               var oJSONModel = new JSONModel();
               this.getView().setModel(oJSONModel, md_jsmodel);
           }
 
-          // this.getView().setModel(this._oDataModel);
-          this.getView().setModel(oModel, "List");
-          this.createDialog();
+   
 
-          this._BidingFilter();
 
           this.applyData = this.applyData.bind(this);
           this.fetchData = this.fetchData.bind(this);
@@ -76,35 +75,54 @@ sap.ui.define([
     onBeforeRouteMatched: function (oEvent) {
   
 
+  
+
     },
     onRouteMatched: async function (oEvent) {
-        this.ViewModel = this.getView().getModel("List");
-        // var getOdataQ =   this.fetchOdata("QueueHelpSet",false,[]);
+      var oModel = new JSONModel({
+        QueueList:""
+      });
+      // this.getView().setModel(this._oDataModel);
+      this.getView().setModel(oModel, "List");
+      this._BidingView();
+      this.refreshModel([])
+
+        // this._setBidingForm(sTable1filter);
+ 
+    },
+    refreshModel : function(sFilter){
+      console.log(sFilter)
+      this.ViewModel = this.getView().getModel("List");
+
+              // var getOdataQ =   this.fetchOdata("QueueHelpSet",false,[]);
         // getOdataQ.then(function (data) {
         //   console.log(data)
         // }.bind(this))
         //   .catch(function (oError) {
         //     console.error(oError);
         //   });
+        // 20250205
+        //20240614
+        // [new sap.ui.model.Filter("QueueDate", FilterOperator.EQ, "20240614"),]
+        if(sFilter.length > 0){
+          var getOdata =   this.fetchOdata("QueueHeaderSet",false,sFilter);
+          getOdata.then(function (data) { 
+            if(data.results){
+              console.log(data.results)
+              // this.getView().setModel(this._oDataModel);
+              this.ViewModel.setProperty("/QueueList", data.results);
+              this.ViewModel.refresh(true)
+            }
+  
+  
+          }.bind(this))
+          .catch(function (oError) {
+            console.error(oError);
+          });
+  
+        }
+  
 
-        var getOdata =   this.fetchOdata("QueueHeaderSet",false,[new sap.ui.model.Filter("QueueDate", FilterOperator.EQ, "20240614"),]);
-        getOdata.then(function (data) { 
-          if(data.results){
-            console.log(data.results)
-            // this.getView().setModel(this._oDataModel);
-            this.ViewModel.setProperty("/QueueList", data.results);
-          }
-
-          this._BidingView();
-
-        }.bind(this))
-        .catch(function (oError) {
-          console.error(oError);
-        });
-
-        console.log(this.getView())
-        // this._setBidingForm(sTable1filter);
- 
     },
     onValueRequest:async function(oEvent) {   
       var that = this;
@@ -121,6 +139,8 @@ sap.ui.define([
                   var path = oBindingContext.getPath();
                   var model = oBindingContext.getModel();
                   var data = model.getProperty(path);
+                  console.log(data)
+
               }
               // var title = "";
               // var vPath_f4 = "";
@@ -148,6 +168,17 @@ sap.ui.define([
 
 
               var oFilters = [];
+              switch (sName) {
+                case "BaseUnit":
+                  // if ((data.Plant != "" || data.Plant != null ) && (data.Sloc != "" || data.Sloc != null )) {
+                  oFilters.push(new Filter("Material", FilterOperator.EQ, data.Material));
+                  // }
+      
+                  break;
+      
+                default:
+                  break;
+              }
               var oModel = this.getOwnerComponent().getModel("ZOBRE");
               
               await functionHelp.ValueHelpShow(getValueStru.title, getValueStru.vPath_f4, getValueStru.aCol, oModel, oFilters).then(async function (oData) {
@@ -155,14 +186,31 @@ sap.ui.define([
                   for (const data_f4 of oData) {
                     console.log(oData)
                       switch (sName) {
+                        case "BaseUnit":
+                          oEvent.getSource().setValue(data_f4.UoM);
+                          break;
+                         case "CompanyCode":
+                          oEvent.getSource().setValue(data_f4.CompanyCode);
+                          break;
+                          case "Shipcond":
+                            oEvent.getSource().setValue(data_f4.ShipCond);
+                           break;
+                           case "Plant":
+                            oEvent.getSource().setValue(data_f4.Plant);
+                           break;
+                          case "Supplier":
+                            oEvent.getSource().setValue(data_f4.Supplier);
+                            break;
                           case "QueueType":
                             oEvent.getSource().setValue(data_f4.QueueType);
                             break;
+                          case "Material":
+                              oEvent.getSource().setValue(data_f4.Material);
+                            break;
+
                           case "Department":
                           case "DepartmentTo":
-
                               oEvent.getSource().setValue(data_f4.Department);
-
                               break;
   
 
@@ -181,12 +229,19 @@ sap.ui.define([
       var dataModel = this.getOwnerComponent().getModel("CreateQList");
       var oModel = new JSONModel({
         CreateQueueList:[],
-        Header : ""
+        Header : {
+          QueueDate: "",
+          QueueTime: "",
+          QueueTimeTo: "",
+          Supplier: "",
+          VehicleName: "",
+          Remark: ""
+        }
       });
       console.log( that.structureList)
       // console.log(that.getView().getModel("List"))
       this._CreateQueueDialog = Fragment.load({
-        id: this.createId("CreateQueueDialog"),
+        id: this.createId("CreateQueueDialog"), 
         name: "zobre.view.fragment.createQueue",
         controller: this,
       }).then(function (oDialog) {
@@ -194,8 +249,8 @@ sap.ui.define([
         var oForm  = Fragment.byId(that.createId("CreateQueueDialog"),"FormCreateQueue");
         var oTable = Fragment.byId(that.createId("CreateQueueDialog"),"createQueueToolTable");
         var oFormContainer = new sap.ui.layout.form.FormContainer();
-          console.log(that.structureList.createQueueForm)
-        that.structureList.createQueueForm.forEach(item => {
+        const  CreateQueueForm = that.structureList.CreateQueueForm.filter(item => item.Visible === true);
+        CreateQueueForm.forEach(item => {
               // Create label
               var oInput;
               // Create input field based on type
@@ -211,10 +266,11 @@ sap.ui.define([
         
           
               }else{
-                switch (item.Type) {
+                switch (item.Field) {
                   case "Date":
                     oInput = new sap.m.DatePicker({
-                      name: item.Name
+                      name: item.Name,
+                      valueFormat: "yyyy-MM-dd"
                   });
                       break;
                   case "Time":
@@ -228,16 +284,19 @@ sap.ui.define([
                   case "LongText":
                     oInput = new sap.m.TextArea({
                       name: item.Name,
+              
                       });
                       break;
                   case "Text":
                         oInput = new sap.m.Input({
                           name: item.Name,
+                    
                           });
                        break;
                   default:
                       oControl = new sap.m.Input({
                         name: item.Name,
+             
                       });
               }
               }
@@ -249,15 +308,17 @@ sap.ui.define([
                 label: item.Label,
                 fields: [oInput]
             });
+            oFormElement.getLabelControl().setRequired(item.require)
+            
 
             oFormContainer.addFormElement(oFormElement);
           
         });
         oForm.addFormContainer(oFormContainer);
 
-        const filteredCilumnData = that.structureList.CreateQueueTable.filter(item => item.Visible === true);
+        const filteredColumnData = that.structureList.CreateQueueTable.filter(item => item.Visible === true);
 
-        filteredCilumnData.forEach(item => {
+        filteredColumnData.forEach(item => {
           // Create label
       
           // Create input field based on type
@@ -270,9 +331,10 @@ sap.ui.define([
             // filterProperty: val.valueID,
           });
           var setTemplate =  new sap.m.Text({
-            text: {
+            value: {
               path: "CreateQueue>" + item.Name,
             },
+            valueLiveUpdate:true
           });
      
           switch (item.Type) {
@@ -288,14 +350,16 @@ sap.ui.define([
               default:
                 setTemplate = new sap.m.Input({
                   name:item.Name,
-                  text: {
+                  value: {
                     path: "CreateQueue>" + item.Name,
                   },
+                  valueLiveUpdate:true
                 });
           }
           if(item.valueHelp === true){
             setTemplate.setShowValueHelp(true);
             setTemplate.attachValueHelpRequest(that.onValueRequest.bind(that));
+            // handleValueHelp
           }else{
 
           }
@@ -338,24 +402,182 @@ sap.ui.define([
         }.bind(this)
       );
     },
+    _onCreateQueue : function(oEvent){
+      var QueueModel = this.CreateQueueView.getModel("CreateQueue");
+      var Header = QueueModel.getProperty("/Header");
+
+      var HeaderStruc = this.structureList.CreateQueueForm;
+      var ItemsStruc = this.structureList.CreateQueueTable;
+      var oForm  = Fragment.byId(this.createId("CreateQueueDialog"),"FormCreateQueue");
+      var oTable = Fragment.byId(this.createId("CreateQueueDialog"),"createQueueToolTable");
+      //oForm.getFormContainers()[0].getFormElements()
+      // var HeaderProperty = {} ;
+
+      const getDefaultValue = (type) => {
+        switch (type) {
+            case "String": return "";
+            case "Decimal": return "0";
+            case "Boolean": return false;
+            case "Time": return {ms:0,__edmType:"Edm.Time"};
+            default: return null; // Default case for unknown types
+        }
+    };
+    
+      // Transform the array into an object
+      var HeaderProperty = HeaderStruc.reduce((acc, field) => {
+          acc[field.Name] = getDefaultValue(field.Type);
+          return acc;
+      }, {});
+
+      console.log(HeaderProperty)
+      var checkValidate = [];
+
+      oForm.getFormContainers()[0].getFormElements().forEach(function(oElement) {
+      
+        console.log(oElement)
+        var getField = oElement.getFields()[0];
+        if(oElement.getLabelControl().getRequired() === true) {
+          if(getField.getValue().length > 0){
+            getField.setValueState("None")
+            checkValidate.push(true)
+
+          }else{
+            checkValidate.push(false)
+
+            getField.setValueState("Error")
+
+
+          }
+          
+          // getField.setvalueState("Error")
+        }else{
+          // getField.setvalueState("None")
+        }
+
+          if(HeaderProperty.hasOwnProperty(getField.getName()) === true){
+            switch (getField.getName()) {
+              case "QueueDate":
+                HeaderProperty[getField.getName()] = getField.getValue() ;
+                break;
+              case "QueueTime":
+              case "QueueTimeTo":
+               
+              HeaderProperty[getField.getName()] =  functionHelp.formatTime(getField.getValue()) ;
+                break;
+              default:
+                HeaderProperty[getField.getName()] = getField.getValue() ;
+    
+            }
+            // if(ItemProperty.hasOwnProperty(getField.getName()) === true){
+
+            // }
+
+          }
+      })
+      console.log(HeaderProperty)
+      console.log(oTable.getRows())
+      var ListItems = [];
+      console.log( oTable.getBinding("rows"))
+      oTable.getRows().forEach(function(oElement) {
+
+        var getBiding = oElement.getBindingContext("CreateQueue");
+        if(getBiding){
+     
+          oElement.getCells().forEach(function(oCell) {
+            console.log(oCell)
+            if(oCell.getValue().length > 0){
+              oCell.setValueState("None");
+              checkValidate.push(true);
+
+              
+
+            }else{
+              oCell.setValueState("Error");
+              checkValidate.push(false);
+            }
+
+  
+          })
+
+        }
+      })  
+ 
+      
+  
+
+
+      oTable.getBinding("rows").getCurrentContexts().forEach(function(oElement) {
+        var ItemProperty = ItemsStruc.reduce((acc, field) => {
+          acc[field.Name] = getDefaultValue(field.Type);
+          return acc;
+        },{})
+        Object.entries(oElement.getObject()).forEach(([key, value]) => {
+            if(ItemProperty.hasOwnProperty(key) === true){
+              ItemProperty[key] = value.toString()
+
+            }
+       
+        });
+        ListItems.push(ItemProperty);
+
+
+      })
+
+      // console.log(oTable.getBinding("rows").getCurrentContexts()[0].getObject())
+
+      // var PostDB = this.createOdata("CreateRefOrderSet", {
+      //   ItemRefOrder: testpost,
+      // });
+      console.log(HeaderProperty)
+      HeaderProperty["NavItem"] = ListItems;
+      if(ListItems.length > 0){
+        let allTrue = checkValidate.every(value => value === true);
+        if(allTrue === true){
+          console.log(HeaderProperty)
+          this.CreateQueueView.close();
+              var PostDB = this.createOdata("QueueHeaderSet", HeaderProperty);
+                  PostDB.then(function (data) {
+                     MessageBox.success("สร้างคิวสำเร็จ");
+                     this.CreateQueueView.close();
+                     }.bind(this)
+                    ).catch(function (oError) { 
+                      MessageBox.error("Error"); 
+                        console.log(oError)
+                    });
+          }
+      }else{
+        MessageBox.error("โปรดทำการเพิ่มรายการ Item ก่อน");
+
+      }
+
+  
+     
+    },
     _onAddItemQueue : function(){
      var QueueModel = this.CreateQueueView.getModel("CreateQueue");
      var QueueList = QueueModel.getProperty("/CreateQueueList");
+    const filteredArray = this.structureList.CreateQueueTable.filter((obj) => obj.Visible === true);
 
-     const CreateValues = this.structureList.CreateQueueTable.reduce((acc, item) => {
+  
+
+     const CreateValues = filteredArray.reduce((acc, item) => {
       let defaultValue;
       switch (item.Type) {
-        case "Text":
-          defaultValue = "test";
+        case "String":
+          defaultValue = "";
           break;
         case "Decimal":
           defaultValue = 0;
           break;
         case "Date":
-          defaultValue = null; // or use new Date() if you need a default date
+          defaultValue = "0000-00-00"; // or use new Date() if you need a default date
+
           break;
         case "Time":
-          defaultValue = null; // or a time string like "00:00"
+          defaultValue = {
+            ms:null,
+            __edmType: "Edm.Time"
+          }; // or use new Date() if you need a default date
           break;
         default:
           defaultValue = "";
@@ -363,7 +585,7 @@ sap.ui.define([
       acc[item.Name] = defaultValue;
       return acc;
     }, {});
-
+      console.log(CreateValues)
      QueueList.push(CreateValues);
      QueueModel.refresh(true)
 
@@ -399,6 +621,35 @@ sap.ui.define([
         });
       });
     },
+    createOdata: function (EntityName, oVal) {
+      var that = this;
+      var result ;
+    
+
+
+      return new Promise(function (resolve, reject) {
+        that._oDataModel.create("/" + EntityName, oVal, {
+          success: (oData, response) => {
+            if (response) {
+              // if (response.headers["sap-message"]) {
+              //   msg = JSON.parse(response.headers["sap-message"]);
+              // }
+            }
+            // result = { val: oData, msg: msg };
+            resolve(oData);
+          },
+          error: (oError, response) => {
+            // if (response) {
+            //   msg = JSON.parse(response.headers["sap-message"]);
+            // }
+            // result = { val: oError, msg: msg };
+
+            reject(oError);
+          },
+        });
+      });
+    },
+
     _BidingFilter: function(){
       var that = this;
       var aControlConfigurations = [];
@@ -472,14 +723,15 @@ sap.ui.define([
               name:field.Name,
               customControl: new sap.m.DynamicDateRange({
                   id: field.Name + "_DynamicDate",
-                  // name:field.Name,
+                  name:field.Name,
                   // Label:field.Label,
+                  value:{operator: "DATE",values: [new Date("2024","05","14")]},
                   standardOptions:["DATE","TODAY","YESTERDAY","TOMORROW","DATERANGE","THISWEEK","LASTWEEK","NEXTWEEK","THISMONTH","LASTMONTH","NEXTMONTH","THISYEAR","LASTYEAR","NEXTYEAR"],
-                  change: that.onSelectionChange.bind(that),
+                  change: that.onSelectionDateChange.bind(that),
                   // showSelectAll: true
               })
           });
-
+          // 20240614
             // oControl = new sap.m.DynamicDateRange({
             //     id: field.Name + "_DynamicDate",
             //     required:true,
@@ -488,6 +740,9 @@ sap.ui.define([
             //     change: that.onSelectionChange.bind(that)
             
             // });
+            if(field.Name === "QueueDate"){
+              // console.log(oControl)
+            }
 
         }
         if(oControl){
@@ -605,7 +860,10 @@ sap.ui.define([
     onSearch: function () {
       var aTableFilters = this.oFilterBar.getFilterGroupItems().reduce(function (aResult, oFilterGroupItem) {
         var oControl = oFilterGroupItem.getControl(),aFilters = "";
+        console.log(oControl)
         if(oControl.getName() === "QueueDate"){
+          console.log(oControl.getValue())
+
           var setDateObj = { operator: "", values: [] };
           if(oControl.getValue()){
             if (oControl.getValue().operator == "DATERANGE" || oControl.getValue().operator == "DATE") {
@@ -620,14 +878,15 @@ sap.ui.define([
               aFilters = new Filter({
                 path: oFilterGroupItem.getName(),
                 operator: FilterOperator.BT,
-                value1: formatDateInput.DateFormat2(setDateObj.values[0]),
-                value2: formatDateInput.DateFormat2(setDateObj.values[1]),
+                value1: formatDateInput.DateFormat(setDateObj.values[0]),
+                value2: formatDateInput.DateFormat(setDateObj.values[1]),
               });
             } else {
+              console.log(setDateObj.values[0])
               aFilters = new Filter({
                 path: oFilterGroupItem.getName(),
                 operator: FilterOperator.EQ,
-                value1: formatDateInput.DateFormat2(setDateObj.values[0]),
+                value1: formatDateInput.DateFormat(setDateObj.values[0]),
               });
             }
           }
@@ -635,26 +894,30 @@ sap.ui.define([
 
           aResult.push(aFilters)
         }
-        //   aSelectedKeys = oControl.getSelectedKeys(),
-        //   aFilters = aSelectedKeys.map(function (sSelectedKey) {
-        //     return new Filter({
-        //       path: oFilterGroupItem.getName(),
-        //       operator: FilterOperator.Contains,
-        //       value1: sSelectedKey
-        //     });
-        //   });
-
-        // if (aSelectedKeys.length > 0) {
-        //   aResult.push(new Filter({
-        //     filters: aFilters,
-        //     and: false
-        //   }));
-        // }
+      
 
         return aResult;
       }, []);
       if(aTableFilters){
-        this.oTable.getBinding("items").filter(aTableFilters);
+        console.log(aTableFilters)
+        this.refreshModel(aTableFilters);
+
+        // var getOdata =   this.fetchOdata("QueueHeaderSet",false,[]);
+        // getOdata.then(function (data) { 
+        //   if(data.results){
+        //     console.log(data.results)
+        //     // this.getView().setModel(this._oDataModel);
+        //     this.ViewModel.setProperty("/QueueList", data.results);
+        //     this.ViewModel.refresh(true)
+        //   }
+
+
+        // }.bind(this))
+        // .catch(function (oError) {
+        //   console.error(oError);
+        // });
+
+        // this.oTable.getBinding("items").filter(aTableFilters);
 
       }
       // var oFilterBar = this.getView().byId("dynamicFilterBar");
@@ -686,7 +949,9 @@ sap.ui.define([
 
       // }
     },
-    onSelectionChange: function (oEvent) {
+    onSelectionDateChange: function (oEvent) {
+      // if(oEvent.getSource().getValue().operator === "TODAY")
+      // console.log(oEvent.getSource().getValue())
       // if(this.oSmartVariantManagement.getSelectionKey() === "*standard*"){
 
       // }else{

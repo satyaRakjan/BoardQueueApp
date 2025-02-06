@@ -39,18 +39,19 @@ sap.ui.define([
         this.ViewModel = this.getView().getModel("Detail");
         this.ViewModel.setProperty("/Detail", oStoredUser);
         var dataModel = this.getOwnerComponent().getModel("CreateQList");
-        this.ViewModel.setProperty("/ItemList", dataModel.oData);
+        // this.ViewModel.setProperty("/ItemList", dataModel.oData);
         // var oModel = new JSONModel({
         //   CreateQueue:dataModel.oData
         // });
         console.log("User Data from sessionStorage:", oStoredUser);
         this.bidingTable();
-        var filter = [new sap.ui.model.Filter("Queue", FilterOperator.EQ, "I111725000025")]
-        var getOdata =   this.fetchOdata("QueueItemSet",false,filter);
+        
+        var filter = [new sap.ui.model.Filter("Queue", FilterOperator.EQ, oStoredUser.Queue)]
+        var getOdata =   this.fetchOdata("QueueHeaderSet","NavItem",filter);
         getOdata.then(function (data) { 
           if(data.results){
             console.log(data)
-            // this.ViewModel.setProperty("/QueueList", data.results);
+            this.ViewModel.setProperty("/ItemList", data.results[0].NavItem.results);
           }
 
           // this._BidingView();
@@ -59,6 +60,21 @@ sap.ui.define([
         .catch(function (oError) {
           console.error(oError);
         });
+
+        // var getOdata =   this.fetchOdata("QueueHeaderSet",false,[new sap.ui.model.Filter("QueueDate", FilterOperator.EQ, "20250205"),]);
+        // getOdata.then(function (data) { 
+        //   if(data.results){
+        //     console.log(data.results)
+        //     // this.getView().setModel(this._oDataModel);
+        //     this.ViewModel.setProperty("/QueueList", data.results);
+        //   }
+
+        //   this._BidingView();
+
+        // }.bind(this))
+        // .catch(function (oError) {
+        //   console.error(oError);
+        // });
 
       },
       bidingTable: function(){
@@ -150,6 +166,7 @@ sap.ui.define([
             $format: "json",
           };
         }
+        console.log(setExpand)
         var that = this;
         return new Promise(function (resolve, reject) {
           that._oDataModel.read("/" + EntityName + "?", {

@@ -29,7 +29,7 @@
 					<smartFilterBar:SmartFilterBar
 						id="smartFilterBar"
 						entitySet="QueueHeaderSet"
-						search="onFilterSearch"
+						search="onSearch"
 						beforeVariantFetch="onBeforeVariantFetch"
 						afterVariantLoad="onAfterVariantLoad"
 						persistencyKey="psKeyforincoming"
