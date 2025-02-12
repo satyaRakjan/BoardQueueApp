@@ -17,7 +17,7 @@ sap.ui.define([
   "sap/m/MessageBox",
 ], (Controller, History, fioriLibrary,JSONModel,Label,Text,Column,SessionStorageHelper,Filter,FilterOperator,formatDateInput,customVariant,PersonalizableInfo,Fragment,functionHelp,MessageBox) => {
   "use strict";
-
+  var sResponsivePaddingClasses = "sapUiResponsivePadding--header sapUiResponsivePadding--content sapUiResponsivePadding--footer";
   var md_jsmodel = "jsModel";
   return Controller.extend("zobre.controller.List", {
 
@@ -50,7 +50,12 @@ sap.ui.define([
               var oJSONModel = new JSONModel();
               this.getView().setModel(oJSONModel, md_jsmodel);
           }
-
+          var oModel = new JSONModel({
+            QueueList:""
+          });
+          this.getView().setModel(oModel, "List");
+          this._BidingView();
+          this.refreshModel([])
    
 
 
@@ -79,13 +84,12 @@ sap.ui.define([
 
     },
     onRouteMatched: async function (oEvent) {
-      var oModel = new JSONModel({
-        QueueList:""
-      });
-      // this.getView().setModel(this._oDataModel);
-      this.getView().setModel(oModel, "List");
-      this._BidingView();
-      this.refreshModel([])
+      // var oModel = new JSONModel({
+      //   QueueList:""
+      // });
+      // this.getView().setModel(oModel, "List");
+      // this._BidingView();
+      // this.refreshModel([])
 
         // this._setBidingForm(sTable1filter);
  
@@ -201,6 +205,9 @@ sap.ui.define([
                           case "Supplier":
                             oEvent.getSource().setValue(data_f4.Supplier);
                             break;
+                          case "Customer":
+                              oEvent.getSource().setValue(data_f4.Customer);
+                              break;
                           case "QueueType":
                             oEvent.getSource().setValue(data_f4.QueueType);
                             break;
@@ -530,6 +537,10 @@ sap.ui.define([
       // });
       console.log(HeaderProperty)
       HeaderProperty["NavItem"] = ListItems;
+      
+
+  
+
       if(ListItems.length > 0){
         let allTrue = checkValidate.every(value => value === true);
         if(allTrue === true){
@@ -537,7 +548,22 @@ sap.ui.define([
           this.CreateQueueView.close();
               var PostDB = this.createOdata("QueueHeaderSet", HeaderProperty);
                   PostDB.then(function (data) {
-                     MessageBox.success("สร้างคิวสำเร็จ");
+                    console.log(data.Queue)
+                    //  MessageBox.success("สร้างคิวสำเร็จ");
+                    MessageBox.success("หมายเลขคิว " + data.Queue, {
+                      title: "สร้างคิวสำเร็จ",
+                      actions: ["Copy to Clipboard", sap.m.MessageBox.Action.CLOSE],
+                      onClose: function (sAction) {
+                          if (sAction === "Copy to Clipboard") {
+                             navigator.clipboard.writeText(data.Queue);
+                              sap.m.MessageToast.show("Copied the text: "+data.Queue);
+                          } else {
+                          }
+                      },
+                      emphasizedAction: "Copy to Clipboard",
+                      styleClass: sResponsivePaddingClasses,
+                      dependentOn: this.getView()
+                  });
                      this.CreateQueueView.close();
                      }.bind(this)
                     ).catch(function (oError) { 
@@ -630,6 +656,7 @@ sap.ui.define([
       return new Promise(function (resolve, reject) {
         that._oDataModel.create("/" + EntityName, oVal, {
           success: (oData, response) => {
+            console.log(response)
             if (response) {
               // if (response.headers["sap-message"]) {
               //   msg = JSON.parse(response.headers["sap-message"]);

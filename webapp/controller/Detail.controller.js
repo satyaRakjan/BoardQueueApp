@@ -5,7 +5,9 @@ sap.ui.define([
     "zobre/utill/SessionStorageHelper",
     "sap/ui/model/json/JSONModel",
     "sap/ui/model/FilterOperator",
-], (Controller, History, fioriLibrary,SessionStorageHelper,JSONModel,FilterOperator) => {
+    "zobre/utill/functionHelp",
+    "sap/ui/model/Filter",
+], (Controller, History, fioriLibrary,SessionStorageHelper,JSONModel,FilterOperator,functionHelp,Filter) => {
     "use strict";
 
     return Controller.extend("zobre.controller.Detail", {
@@ -15,6 +17,11 @@ sap.ui.define([
             this.oRouter = this.getOwnerComponent().getRouter();
             this.oRouter.getRoute("RouteDetail").attachPatternMatched(this.onRouteMatched, this);
             this.oTable = this.getView().byId("detailTable");
+
+            this.ViewBtn = this.getView().byId("ViewBtn");
+            this.EditBtn = this.getView().byId("EditBtn");
+            this.UndoBtn = this.getView().byId("UndoBtn");
+            this.SaveBtn = this.getView().byId("SaveBtn");
             var oBtn = new JSONModel({
               fullScreen: true,
               exitFullScreen: false,
@@ -24,7 +31,9 @@ sap.ui.define([
 
             var oModel = new JSONModel({
               Detail: "",
+              EditData:"",
               ItemList:[],
+              EditList:[],
             })
             this.getView().setModel(oModel, "Detail");
         },
@@ -38,13 +47,20 @@ sap.ui.define([
         this.oButtons = this.getView().getModel("buttons");
         this.ViewModel = this.getView().getModel("Detail");
         this.ViewModel.setProperty("/Detail", oStoredUser);
+        this.ViewModel.setProperty("/EditData", {...oStoredUser});
         var dataModel = this.getOwnerComponent().getModel("CreateQList");
+        
         // this.ViewModel.setProperty("/ItemList", dataModel.oData);
         // var oModel = new JSONModel({
         //   CreateQueue:dataModel.oData
         // });
         console.log("User Data from sessionStorage:", oStoredUser);
-        this.bidingTable();
+        this.ViewBtn.setVisible(false);
+        this.EditBtn.setVisible(true);
+        this.UndoBtn.setVisible(false);
+        this.SaveBtn.setVisible(false);
+        this.bidingForm("View");
+        this.bidingTable("View");
         
         var filter = [new sap.ui.model.Filter("Queue", FilterOperator.EQ, oStoredUser.Queue)]
         var getOdata =   this.fetchOdata("QueueHeaderSet","NavItem",filter);
@@ -52,6 +68,7 @@ sap.ui.define([
           if(data.results){
             console.log(data)
             this.ViewModel.setProperty("/ItemList", data.results[0].NavItem.results);
+            this.ViewModel.setProperty("/EditList", [...data.results[0].NavItem.results]);
           }
 
           // this._BidingView();
@@ -77,25 +94,93 @@ sap.ui.define([
         // });
 
       },
-      bidingTable: function(){
+      bidingForm:function(sType){
+        this.headerForm = this.getView().byId("DetailForm");
+        this.headerForm.removeAllContent();
+
+        const filteredColumnData = this.structureList.DetailHeader;
         var that = this;
-        that.structureList.CreateQueueTable.forEach(item => {
-          // Create label
-      
-          // Create input field based on type
+
+        filteredColumnData.forEach(function (oItem) {
+          var oControl;
+          var oView;
+          var oEdit;
+          var oLabel = new sap.m.Label({ text: oItem.Label, design: "Bold" });
+          switch (oItem.Type) {
+            case "String":
+              oView = new sap.m.Text({ text: { path:"Detail>/Detail/"+ oItem.Path } });
+              oEdit = new sap.m.Input({ 
+                name:oItem.Path,
+                value: { path:"Detail>/EditData/"+ oItem.Path } });
+                break;
+            case "Date":
+              oView = new sap.m.Text({
+                    text: { 
+                        path:"Detail>/Detail/"+ oItem.Path , 
+                        type: "sap.ui.model.odata.type.Date", 
+                        constraints: { displayFormat: "Date" } 
+                    }
+                });
+                oEdit = new sap.m.DatePicker({ 
+                  name:oItem.Path,
+                  value: { path:"Detail>/EditData/"+ oItem.Path } ,valueFormat:"yyyy-MM-dd"});
+                break;
+            case "Time":
+              oView = new sap.m.Text({
+                    text: { 
+                      path: "Detail>/Detail/" + oItem.Path,
+                      type: "sap.ui.model.odata.type.Time",
+                      constraints:{ displayFormat: 'Time' }
+                   
+                    }
+                });
+                oEdit = new sap.m.TimePicker({ 
+                    name:oItem.Path,
+                    value:{ path:"Detail>/EditData/"+ oItem.Path ,
+                    type: "sap.ui.model.odata.type.Time"},
+                    valueFormat: "HH:mm:ss",
+                    displayFormat: "HH:mm",
+                  
+                });
+                break;
+            default:
+              oView = new sap.m.Text({ text:  { path:"Detail>/Detail/"+ oItem.Path }  }); // Default case
+               oEdit = new sap.m.Input({ value: { path:"Detail>/EditData/"+ oItem.Path }
+                ,name:oItem.Path });
+              }
+          if(sType === "View"){
+            oControl = oView;
+          }else if(sType === "Edit"){
+            if(oItem.valueHelp === true){
+              oEdit.setShowValueHelp(true);
+              oEdit.attachValueHelpRequest(that.onValueRequest.bind(that));
+            }
+            oControl = oEdit;
+          }
+
+          that.headerForm.addContent(oLabel);
+          that.headerForm.addContent(oControl);
+      });
+  
+        
+      },
+      bidingTable: function(sType){
+        var that = this;
+        that.oTable.removeAllColumns();
+        const filteredColumnData = that.structureList.CreateQueueTable.filter(item => item.Visible === true);
+        console.log(filteredColumnData)
+        filteredColumnData.forEach(item => {
+          var setTemplate,viewTemplate,editTemplate;
+
           var  oColumn = new sap.ui.table.Column({
             label: item.Label,
             width:item.width
-            // width: "11rem",
-            // visible: val.visible,
-            // sortProperty: val.valueID,
-            // filterProperty: val.valueID,
           });
-          var setTemplate =  new sap.m.Text({
-            text: {
-              path: "Detail>" + item.Name,
-            },
-          });;
+          // var setTemplate =  new sap.m.Text({
+          //   text: {
+          //     path: "Detail>" + item.Name,
+          //   },
+          // });
           switch (item.Type) {
               case "Date":
                
@@ -107,27 +192,182 @@ sap.ui.define([
                
                   break;
               default:
-                setTemplate = new sap.m.Text({
+                viewTemplate = new sap.m.Text({
                   text: {
                     path: "Detail>" + item.Name,
                   },
+                  name:item.Name,
+                });
+
+                editTemplate = new sap.m.Input({
+                  value: {
+                    path: "Detail>" + item.Name,
+                  },
+                  name:item.Name,
                 });
                
           }
+
+          if(sType === "View"){
+            setTemplate = viewTemplate;
+          }else if(sType === "Edit"){
+            setTemplate = editTemplate;
+            if(item.valueHelp === true){
+              editTemplate.setShowValueHelp(true);
+              editTemplate.attachValueHelpRequest(that.onValueRequest.bind(that));
+            }
+          }
+
           oColumn.setTemplate(setTemplate);
           that.oTable.addColumn(oColumn);
+
+          
+      
+      
+      
+        });
+
+        if(sType === "View"){
           that.oTable.bindAggregation(
             "rows",
             {
               path: "Detail>/ItemList",
-              // parameters: { arrayNames: ["Order"] },
             },
             true
           );
+        }else if(sType === "Edit"){
+          that.oTable.bindAggregation(
+            "rows",
+            {
+              path: "Detail>/EditList",
+            },
+            true
+          );
+        }
 
       
-      
-    });
+
+
+      },
+      onValueRequest:async function(oEvent) {   
+        var that = this;
+                var sInputValue = oEvent.getSource().getValue();
+                var sName = oEvent.getSource().mProperties.name;
+                var oTableRow = oEvent.getSource().getParent(); // Get the parent of the Input, which is the TableRow
+                var oBindingContext = oTableRow.getBindingContext("Detail");
+                var vTbId = oTableRow.getId();
+  
+              console.log(oBindingContext)
+                if (oBindingContext) {
+                    var path = oBindingContext.getPath();
+                    var model = oBindingContext.getModel();
+                    var data = model.getProperty(path);
+                    console.log(data)
+  
+                }
+               
+                var getValueStru = functionHelp.valueHelpStru(sName);
+             
+  
+                console.log(sName)
+                var oFilters = [];
+                switch (sName) {
+                  case "BaseUnit":
+                    // if ((data.Plant != "" || data.Plant != null ) && (data.Sloc != "" || data.Sloc != null )) {
+                    oFilters.push(new Filter("Material", FilterOperator.EQ, data.Material));
+                    // }
+        
+                    break;
+        
+                  default:
+                    break;
+                }
+                var oModel = this.getOwnerComponent().getModel("ZOBRE");
+                
+                await functionHelp.ValueHelpShow(getValueStru.title, getValueStru.vPath_f4, getValueStru.aCol, oModel, oFilters).then(async function (oData) {
+                    // console.log(oData);
+                    for (const data_f4 of oData) {
+                      console.log(oData)
+                        switch (sName) {
+                          case "BaseUnit":
+                            oEvent.getSource().setValue(data_f4.UoM);
+                            break;
+                           case "CompanyCode":
+                            oEvent.getSource().setValue(data_f4.CompanyCode);
+                            break;
+                            case "Shipcond":
+                              oEvent.getSource().setValue(data_f4.ShipCond);
+                             break;
+                             case "Plant":
+                              oEvent.getSource().setValue(data_f4.Plant);
+                             break;
+                            case "Supplier":
+                              oEvent.getSource().setValue(data_f4.Supplier);
+                              break;
+                            case "Customer":
+                              oEvent.getSource().setValue(data_f4.Customer);
+                              break;
+                            case "QueueType":
+                              oEvent.getSource().setValue(data_f4.QueueType);
+                              break;
+                            case "Material":
+                                oEvent.getSource().setValue(data_f4.Material);
+                              break;
+  
+                            case "Department":
+                            case "DepartmentTo":
+                                oEvent.getSource().setValue(data_f4.Department);
+                                break;
+    
+  
+                            default:
+                                break;
+                        }
+                        //await get_capacity(data);
+                        // model.setProperty(path, data);
+                    }
+  
+                });
+      },
+      onEditPress: function(oEvent){
+        let oControl = oEvent.getSource();
+        let getName = oControl.getText();
+ 
+        
+          console.log(getName)
+
+        switch (getName) {
+          case "View":
+            this.ViewBtn.setVisible(false);
+            this.EditBtn.setVisible(true);
+            this.UndoBtn.setVisible(false);
+            this.SaveBtn.setVisible(false);
+            this.bidingForm(getName);
+            this.bidingTable(getName);
+
+            
+              break;
+          case "Edit":
+            this.ViewBtn.setVisible(true);
+            this.EditBtn.setVisible(false);
+            this.UndoBtn.setVisible(true);
+            this.SaveBtn.setVisible(true);
+            this.bidingForm(getName);
+            this.bidingTable(getName);
+
+              break;
+  
+          case "Undo":
+            
+              break;
+           case "Save":
+            
+              break;
+  
+          default:
+              sap.m.MessageToast.show("Unknown action!");
+              break;
+      }
 
       },
       onFullScreen: function () {

@@ -17,8 +17,8 @@ function (JSONModel, Device,) {
       {Name : "Shipcond",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:true,Label : "Shipcond",},
       {Name : "TransportGrp",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "TransportGrp",},
       {Name : "VehicleName",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:false,Label : "ทะเบียนรถ",},
-      {Name : "Supplier",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:true,Label : "รหัสคู่ค้า",},
-      {Name : "Customer",Type:"String",require:true,Field : "Text",Visible : false,ValueHelp:false,Label : "Customer",},
+      {Name : "Supplier",Type:"String",require:true,Field : "Text",Visible : false,ValueHelp:true,Label : "รหัสคู่ค้า",},
+      {Name : "Customer",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:true,Label : "รหัสคู่ค้า",},
       {Name : "ETADate",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "ETADate",},
       {Name : "ETDDate",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "ETDDate",},
       {Name : "RefDocNo",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "RefDocNo",},
@@ -142,10 +142,24 @@ function (JSONModel, Device,) {
 
     
     ]
+
+    const DetailHeader = [
+      { Label: "Company Code", Path: "CompanyCode",Type:"String", valueHelp:true},
+      { Label: "Queue Date", Path: "QueueDate", Type: "Date", valueHelp:false },
+      { Label: "เวลาถึงโรงงาน", Path: "QueueTime", Type: "Time", valueHelp:false },
+      { Label: "เวลาถึงลูกค้า", Path: "QueueTimeTo", Type: "Time", valueHelp:false },
+      { Label: "รหัสคู่ค้า", Path: "Customer",Type:"String", valueHelp:true },
+      { Label: "ประเภทรถ", Path: "VehicleType" ,Type:"String", valueHelp:false},
+      { Label: "ทะเบียนรถ", Path: "VehicleName",Type:"String", valueHelp:false },
+      { Label: "หมายเหตุ", Path: "Remark",Type:"String", valueHelp:false }
+
+    ]
+    
     
 
     return {
         "CreateQueueForm" : CreateQueueForm,
-        "CreateQueue" : CreateQueue
+        "CreateQueue" : CreateQueue,
+        "DetailHeader": DetailHeader
     };
 });

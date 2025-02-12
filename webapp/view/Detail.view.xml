@@ -2,13 +2,50 @@
 	xmlns:mvc="sap.ui.core.mvc" displayBlock="true" xmlns:layout="sap.ui.layout"
 	xmlns:p13n="sap.m.p13n" xmlns:core="sap.ui.core" xmlns:ui="sap.ui.table"
 	xmlns:smartVariantManagement="sap.ui.comp.smartvariants" xmlns:table="sap.ui.table"
-	xmlns="sap.m">
+	xmlns="sap.m" 	xmlns:form="sap.ui.layout.form">
 	<f:DynamicPage id="Detail" showFooter="false" preserveHeaderStateOnScroll="true"
 		fitContent="true">
 		<f:title>
 			<f:DynamicPageTitle id="DetailTitle">
 				<f:expandedHeading>
 					<VBox id="expanVBox" class="sapUiTinyMargin">
+					<Title id="expanTitle" text="{Detail>/Detail/Queue}" wrapping="true" />
+					<!-- ColumnLayout -->
+					<form:SimpleForm id="DetailForm" editable="true"
+						labelSpanXL="2"
+						labelSpanL="2"
+						labelSpanM="2"
+						labelSpanS="3"
+						adjustLabelSpan="true"
+						emptySpanXL="0"
+						emptySpanL="4"
+						emptySpanM="0"
+						emptySpanS="0"
+						columnsXL="2"
+						columnsL="1"
+						columnsM="1"
+				singleContainerFullSize="false"  layout="ColumnLayout">
+								<Label id="expanLabelCompanyCode" design="Bold"   text="Company Code" />
+								<Text id="expanTextCompanyCode" text="{Detail>/Detail/CompanyCode}" />
+								<Label id="expanLabelQueueDate" design="Bold"  text="Queue Date" />
+								<Text id="expanTextQueueDate" 	text="{path: 'Detail>/Detail/QueueDate',type: 'sap.ui.model.odata.type.Date',constraints: { displayFormat: 'Date' }}"/>
+								<Label id="expanLabelTimePlant" design="Bold"  text="เวลาถึงโรงงาน" />
+								<Text id="expanTextTimePlant" 	text="{path: 'Detail>/Detail/QueueTime',type: 'sap.ui.model.odata.type.Time',constraints: { displayFormat: 'Time' }}"/>
+								<Label id="expanLabelTimeCustomer" design="Bold"  text="เวลาถึงลูกค้า " />
+								<Text id="expanTextTimeCustomer" 	text="{path: 'Detail>/Detail/QueueTimeTo',type: 'sap.ui.model.odata.type.Time',constraints: { displayFormat: 'Time' }}"/>
+								<Label id="expanLabelCustomerCode" design="Bold"  text="รหัสลูกค้า" />
+						
+								<Label id="expanLabelVehicleType" design="Bold"  text="ประเภทรถ" />
+					
+								<Label id="expanLabelVehicleName" design="Bold"  text="ทะเบียนรถ" />
+								<Text id="expanTextVehicleName" 	text="{path: 'Detail>/Detail/VehicleName'}"/>
+						
+								<Label id="expanLabelRemark" design="Bold"  text="หมายเหตุ" />
+									<Text id="expanTextRemark" text="{Detail>/Detail/Remark}" />
+					</form:SimpleForm>
+					</VBox>
+				
+					<!-- <VBox id="expanVBox" class="sapUiTinyMargin">
 						<Title id="expanTitle" text="{Detail>/Detail/Queue}" wrapping="true" />
 						<HBox id="_IDGenHBox1"  renderType="Bare">
 								<Label id="expanLabelCompanyCode" design="Bold"   text="Company Code: " />
@@ -28,11 +65,9 @@
 						</HBox>
 						<HBox id="_IDGenHBox5"  renderType="Bare">
 								<Label id="expanLabelCustomerCode" design="Bold"  text="รหัสลูกค้า:" />
-								<!-- <Text id="expanTextTimeCustomer" 	text="{path: 'Detail>/Detail/QueueTimeTo',type: 'sap.ui.model.odata.type.Time',constraints: { displayFormat: 'Time' }}"/> -->
 						</HBox>
 						<HBox id="_IDGenHBox6"  renderType="Bare">
 								<Label id="expanLabelVehicleType" design="Bold"  text="ประเภทรถ:" />
-								<!-- <Text id="expanTextTimeCustomer" 	text="{path: 'Detail>/Detail/QueueTimeTo',type: 'sap.ui.model.odata.type.Time',constraints: { displayFormat: 'Time' }}"/> -->
 						</HBox>
 						<HBox id="_IDGenHBox7"  renderType="Bare">
 								<Label id="expanLabelVehicleName" design="Bold"  text="ทะเบียนรถ:" />
@@ -44,7 +79,7 @@
 						</HBox>
 					
 					
-					</VBox>
+					</VBox> -->
 				</f:expandedHeading>
 				<f:snappedHeading>
 					<VBox id="snapVBox" >
@@ -54,15 +89,28 @@
 				<f:actions>
 					<OverflowToolbar id="otbSubheader" style="Clear">
 					<ToolbarSpacer id="_IDGenToolbarSpacer"/>
+					<Button id="ViewBtn" text="View"
+						type="Default" 
+						icon="sap-icon://detail-view"
+						visible="false"
+						press="onEditPress"/>
 					<Button id="EditBtn" text="Edit"
 						type="Default" 
 						icon="sap-icon://edit"
-						press="onTECOPress">
+						visible="true"
+						press="onEditPress">
 					</Button>
+					<Button id="UndoBtn" text="Undo"
+						type="Default" 
+						icon="sap-icon://undo"
+						visible="false"
+						press="onEditPress"/>
 					<Button id="SaveBtn" type="Emphasized"
 						text="Save"
 						icon="sap-icon://save"
-						press="_handlePost" />
+						visible="false"
+						press="onEditPress" />
+				
 					</OverflowToolbar>
 
 

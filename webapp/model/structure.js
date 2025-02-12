@@ -33,7 +33,8 @@ function (JSONModel, Device,ListTable,CreateQueueTable) {
             var Model = {
                 "UsedList" : ListTable.UsedList,
                 "CreateQueueForm": CreateQueueTable.CreateQueueForm,
-                "CreateQueueTable": CreateQueueTable.CreateQueue
+                "CreateQueueTable": CreateQueueTable.CreateQueue,
+                "DetailHeader" : CreateQueueTable.DetailHeader
             }
             return Model
             

@@ -33,6 +33,14 @@ sap.ui.define(["sap/ui/model/json/JSONModel",], function (JSONModel) {
                     { Label: "UoMText", FieldName: "UoMText", Type: "Text", Key: "", DescKey: '', Filter: "X" },
                      ];
                      break;
+                case "Customer":
+                        result.title = "Customer";
+                        result.vPath_f4 = "/CustomerHelpSet"
+                        result.aCol = [{ Label: "Customer", FieldName: "Customer", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                        { Label: "Name", FieldName: "Name", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                        { Label: "CompanyCode", FieldName: "CompanyCode", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                         ];
+                 break;
                     
                 case "CompanyCode":
                     result.title = "QueueType";
