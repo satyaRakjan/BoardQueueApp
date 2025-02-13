@@ -7,9 +7,10 @@ sap.ui.define([
     "sap/ui/model/FilterOperator",
     "zobre/utill/functionHelp",
     "sap/ui/model/Filter",
-], (Controller, History, fioriLibrary,SessionStorageHelper,JSONModel,FilterOperator,functionHelp,Filter) => {
+    "sap/m/MessageBox",
+], (Controller, History, fioriLibrary,SessionStorageHelper,JSONModel,FilterOperator,functionHelp,Filter,MessageBox) => {
     "use strict";
-
+    var sResponsivePaddingClasses = "sapUiResponsivePadding--header sapUiResponsivePadding--content sapUiResponsivePadding--footer";
     return Controller.extend("zobre.controller.Detail", {
         onInit() {
             this._oDataModel = this.getOwnerComponent().getModel("ZOBRE");
@@ -17,6 +18,8 @@ sap.ui.define([
             this.oRouter = this.getOwnerComponent().getRouter();
             this.oRouter.getRoute("RouteDetail").attachPatternMatched(this.onRouteMatched, this);
             this.oTable = this.getView().byId("detailTable");
+            this.headerForm = this.getView().byId("DetailForm");
+
 
             this.ViewBtn = this.getView().byId("ViewBtn");
             this.EditBtn = this.getView().byId("EditBtn");
@@ -42,19 +45,22 @@ sap.ui.define([
      
       },
       onRouteMatched: function (oEvent) {
-        var oStoredUser = SessionStorageHelper.getItem("DetialObject");
         this.oFCL = this.getView().getParent().getParent();
         this.oButtons = this.getView().getModel("buttons");
         this.ViewModel = this.getView().getModel("Detail");
-        this.ViewModel.setProperty("/Detail", oStoredUser);
-        this.ViewModel.setProperty("/EditData", {...oStoredUser});
+      
         var dataModel = this.getOwnerComponent().getModel("CreateQList");
         
-        // this.ViewModel.setProperty("/ItemList", dataModel.oData);
-        // var oModel = new JSONModel({
-        //   CreateQueue:dataModel.oData
-        // });
-        console.log("User Data from sessionStorage:", oStoredUser);
+        this.refreshView();
+
+
+
+      },
+      refreshView:function(){
+        var oStoredUser = SessionStorageHelper.getItem("DetialObject");
+        this.ViewModel.setProperty("/Detail", oStoredUser);
+        this.ViewModel.setProperty("/EditData", {...oStoredUser});
+
         this.ViewBtn.setVisible(false);
         this.EditBtn.setVisible(true);
         this.UndoBtn.setVisible(false);
@@ -66,36 +72,23 @@ sap.ui.define([
         var getOdata =   this.fetchOdata("QueueHeaderSet","NavItem",filter);
         getOdata.then(function (data) { 
           if(data.results){
-            console.log(data)
+            this.ViewModel.setProperty("/Detail", data.results[0]);
+            this.ViewModel.setProperty("/EditData", {...data.results[0]});
+            let copiedArray = JSON.parse(JSON.stringify(data.results[0].NavItem.results));
+            console.log(data.results[0])
+
             this.ViewModel.setProperty("/ItemList", data.results[0].NavItem.results);
-            this.ViewModel.setProperty("/EditList", [...data.results[0].NavItem.results]);
+            this.ViewModel.setProperty("/EditList", copiedArray);
           }
 
-          // this._BidingView();
 
         }.bind(this))
         .catch(function (oError) {
           console.error(oError);
         });
 
-        // var getOdata =   this.fetchOdata("QueueHeaderSet",false,[new sap.ui.model.Filter("QueueDate", FilterOperator.EQ, "20250205"),]);
-        // getOdata.then(function (data) { 
-        //   if(data.results){
-        //     console.log(data.results)
-        //     // this.getView().setModel(this._oDataModel);
-        //     this.ViewModel.setProperty("/QueueList", data.results);
-        //   }
-
-        //   this._BidingView();
-
-        // }.bind(this))
-        // .catch(function (oError) {
-        //   console.error(oError);
-        // });
-
       },
       bidingForm:function(sType){
-        this.headerForm = this.getView().byId("DetailForm");
         this.headerForm.removeAllContent();
 
         const filteredColumnData = this.structureList.DetailHeader;
@@ -133,13 +126,15 @@ sap.ui.define([
                       constraints:{ displayFormat: 'Time' }
                    
                     }
+                    ,displayFormat: "HH:mm:ss",
+                    valueFormat: "HH:mm:ss"
                 });
                 oEdit = new sap.m.TimePicker({ 
                     name:oItem.Path,
                     value:{ path:"Detail>/EditData/"+ oItem.Path ,
                     type: "sap.ui.model.odata.type.Time"},
                     valueFormat: "HH:mm:ss",
-                    displayFormat: "HH:mm",
+                    displayFormat: "HH:mm:ss",
                   
                 });
                 break;
@@ -332,7 +327,7 @@ sap.ui.define([
       onEditPress: function(oEvent){
         let oControl = oEvent.getSource();
         let getName = oControl.getText();
- 
+        var that = this;
         
           console.log(getName)
 
@@ -358,10 +353,50 @@ sap.ui.define([
               break;
   
           case "Undo":
-            
+
+         
+          this.ViewModel.setProperty("/EditData", {...this.ViewModel.getProperty("/Detail")});
+          // this.ViewModel.setProperty("/ItemList", data.results[0].NavItem.results);
+          let copiedArray = JSON.parse(JSON.stringify(this.ViewModel.getProperty("/ItemList")));
+          this.ViewModel.setProperty("/EditList", copiedArray);
+         
               break;
            case "Save":
+            let getHeader = {...this.ViewModel.getProperty("/EditData")};
+            let getList =  JSON.parse(JSON.stringify(this.ViewModel.getProperty("/EditList")));
+            getHeader["NavItem"] = getList
+            console.log(getHeader)
+            // var HeaderStruc = this.structureList.CreateQueueForm;
+            // var ItemsStruc = this.structureList.CreateQueueTable;
             
+            // let getMapValue = functionHelp.mapValue(this.oTable,this.headerForm);
+            // console.log(getMapValue)
+            if(getHeader){
+              MessageBox.confirm("คุณแน่ใจที่จะแก้ไขรายการนี้ ?", {
+                title: "Confirm",
+                actions: [sap.m.MessageBox.Action.OK, sap.m.MessageBox.Action.CLOSE],
+                onClose: function (sAction) {
+                    if (sAction === "OK") {
+                      var PostDB = that.createOdata("QueueHeaderSet", getHeader);
+                      PostDB.then(function (data) {
+                        console.log(data)
+                         MessageBox.success("แก้ไขสำเร็จ");
+                         that.refreshView();
+                      }.bind(this)
+                      ).catch(function (oError) { 
+                          MessageBox.error("Error"); 
+                            console.log(oError)
+                      });
+                    } else {
+                    }
+                },
+                emphasizedAction: "OK",
+                styleClass: sResponsivePaddingClasses,
+                dependentOn: this.getView()
+            });
+
+     
+            }            
               break;
   
           default:
@@ -423,6 +458,35 @@ sap.ui.define([
         });
       },
 
+      createOdata: function (EntityName, oVal) {
+        var that = this;
+        var result ;
+      
+  
+  
+        return new Promise(function (resolve, reject) {
+          that._oDataModel.create("/" + EntityName, oVal, {
+            success: (oData, response) => {
+              console.log(response)
+              if (response) {
+                // if (response.headers["sap-message"]) {
+                //   msg = JSON.parse(response.headers["sap-message"]);
+                // }
+              }
+              // result = { val: oData, msg: msg };
+              resolve(oData);
+            },
+            error: (oError, response) => {
+              // if (response) {
+              //   msg = JSON.parse(response.headers["sap-message"]);
+              // }
+              // result = { val: oError, msg: msg };
+  
+              reject(oError);
+            },
+          });
+        });
+      },
       // onSearch: function () {
       //   console.log(true)
       //   this.oRouter.navTo("RouteDetail", {

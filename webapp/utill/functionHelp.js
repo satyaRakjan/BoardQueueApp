@@ -1,8 +1,9 @@
-sap.ui.define(["sap/ui/model/json/JSONModel",], function (JSONModel) {
+sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure",], function (JSONModel,structure) {
     "use strict";
-
+    var HeaderStruc =  structure.structure().CreateQueueForm;
+    var ItemsStruc =  structure.structure().CreateQueueTable;
     return {
-        formatTime: function (sEvent) {
+    formatTime: function (sEvent) {
         
             // Split the time string into hours, minutes, and seconds
             const [hours, minutes, seconds] = sEvent.split(":").map(Number);
@@ -17,7 +18,134 @@ sap.ui.define(["sap/ui/model/json/JSONModel",], function (JSONModel) {
             };
             
             return edmTime;
-          },
+    },
+
+    mapValue: function(oTable,oForm){
+
+        const formatTimeEdm = (sEvent) => {
+            let [time, period] = sEvent.split(/\s+/);
+            // Extract hours, minutes, and seconds
+            let [hours, minutes, seconds] = time.split(":").map(Number);
+            console.log(time.split(":").map(Number))
+            // Convert to 24-hour format
+            if (period === "PM" && hours !== 12) {
+                hours += 12;
+            } else if (period === "AM" && hours === 12) {
+                hours = 0;
+            }
+
+            // Calculate total milliseconds from midnight
+            const ms = (hours * 3600000) + (minutes * 60000) + (seconds * 1000);
+
+            return {
+                ms: ms,
+                __edmType: "Edm.Time"
+            };
+        };
+        
+      
+        const getDefaultValue = (type) => {
+            switch (type) {
+                case "String": return "";
+                case "Decimal": return "0";
+                case "Boolean": return false;
+                case "Time": return {ms:0,__edmType:"Edm.Time"};
+                default: return null; // Default case for unknown types
+            }
+        };
+        
+        // Transform the array into an object
+            var HeaderProperty = HeaderStruc.reduce((acc, field) => {
+                acc[field.Name] = getDefaultValue(field.Type);
+                return acc;
+            }, {});
+
+            console.log(HeaderProperty)
+            var checkValidate = [];
+            
+            oForm.getAggregation("form").getFormContainers()[0].getFormElements().forEach(function(oElement) {
+            
+                console.log(oElement)
+                var getField = oElement.getFields()[0];
+                if(oElement.getLabelControl().getRequired() === true) {
+                if(getField.getValue().length > 0){
+                    getField.setValueState("None")
+                    checkValidate.push(true)
+
+                }else{
+                    checkValidate.push(false)
+
+                    getField.setValueState("Error")
+
+
+                }
+                
+                // getField.setvalueState("Error")
+                }else{
+                // getField.setvalueState("None")
+                }
+
+                if(HeaderProperty.hasOwnProperty(getField.getName()) === true){
+                    switch (getField.getName()) {
+                    case "QueueDate":
+                        HeaderProperty[getField.getName()] = getField.getValue() ;
+                        break;
+                    case "QueueTime":
+                    case "QueueTimeTo":
+                    console.log(getField)
+                    HeaderProperty[getField.getName()] =  formatTimeEdm(getField.getValue()) ;
+                        break;
+                    default:
+                        HeaderProperty[getField.getName()] = getField.getValue() ;
+            
+                    }
+                
+
+                }
+            })
+        
+            var ListItems = [];
+            oTable.getRows().forEach(function(oElement) {
+
+                var getBiding = oElement.getBindingContext("CreateQueue");
+                if(getBiding){
+            
+                oElement.getCells().forEach(function(oCell) {
+                    console.log(oCell)
+                    if(oCell.getValue().length > 0){
+                    oCell.setValueState("None");
+                    checkValidate.push(true);
+
+                    
+
+                    }else{
+                    oCell.setValueState("Error");
+                    checkValidate.push(false);
+                    }
+
+        
+                })
+
+                }
+            })  
+    
+        
+            oTable.getBinding("rows").getCurrentContexts().forEach(function(oElement) {
+                var ItemProperty = ItemsStruc.reduce((acc, field) => {
+                acc[field.Name] = getDefaultValue(field.Type);
+                return acc;
+                },{})
+                Object.entries(oElement.getObject()).forEach(([key, value]) => {
+                    if(ItemProperty.hasOwnProperty(key) === true){
+                    ItemProperty[key] = value.toString();
+                    }
+                });
+                ListItems.push(ItemProperty);
+            })
+            HeaderProperty["NavItem"] = ListItems;
+            return  HeaderProperty;
+        },
+      
         valueHelpStru: function(sName){
             var result = {
                 title:"",

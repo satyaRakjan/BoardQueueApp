@@ -284,7 +284,7 @@ sap.ui.define([
                     oInput = new sap.m.TimePicker({
                       name: item.Name,
                           width: "8rem",
-                          displayFormat: "HH:mm",
+                          displayFormat: "HH:mm:ss",
                           valueFormat: "HH:mm:ss"
                       });
                       break;
@@ -314,7 +314,7 @@ sap.ui.define([
               var oFormElement = new sap.ui.layout.form.FormElement({
                 label: item.Label,
                 fields: [oInput]
-            });
+              });
             oFormElement.getLabelControl().setRequired(item.require)
             
 
@@ -565,11 +565,11 @@ sap.ui.define([
                       dependentOn: this.getView()
                   });
                      this.CreateQueueView.close();
-                     }.bind(this)
-                    ).catch(function (oError) { 
+                  }.bind(this)
+                  ).catch(function (oError) { 
                       MessageBox.error("Error"); 
                         console.log(oError)
-                    });
+                  });
           }
       }else{
         MessageBox.error("โปรดทำการเพิ่มรายการ Item ก่อน");

@@ -128,30 +128,30 @@ function (JSONModel, Device,) {
       // { Name: "PostCheck", width: "5rem", Label: "PostCheck", Type:"Boolean",valueHelp:false,Visible:false},
       // { Name: "Confirmitem", width: "5rem", Label: "Confirmitem", Type:"String",valueHelp:false,Visible:false},
       // { Name: "ConfirmTime", width: "5rem", Label: "ConfirmTime", Type:"String",valueHelp:false,Visible:false},
-      { Name: "Repallet", width: "5rem", Label: "Repallet", Type:"Boolean",valueHelp:false,Visible:false},
-      { Name: "Sticker", width: "5rem", Label: "Sticker", Type:"Boolean",valueHelp:false,Visible:false},
+      // { Name: "Repallet", width: "5rem", Label: "Repallet", Type:"Boolean",valueHelp:false,Visible:false},
+      // { Name: "Sticker", width: "5rem", Label: "Sticker", Type:"Boolean",valueHelp:false,Visible:false},
       // { Name: "Hold", width: "5rem", Label: "Hold", Type:"String",valueHelp:false,Visible:false},
       { Name: "Remark", width: "5rem", Label: "Remark", Type:"String",valueHelp:false,Visible:false},
       { Name: "CreatedOn", width: "5rem", Label: "CreatedOn", Type:"String",valueHelp:false,Visible:false},
       { Name: "CreatedBy", width: "5rem", Label: "CreatedBy", Type:"String",valueHelp:false,Visible:false},
       { Name: "ChangedOn", width: "5rem", Label: "ChangedOn", Type:"String",valueHelp:false,Visible:false},
       { Name: "ChangedBy", width: "5rem", Label: "ChangedBy", Type:"String",valueHelp:false,Visible:false},
-      { Name: "Overdue", width: "5rem", Label: "Overdue", Type:"Boolean",valueHelp:false,Visible:false},
-      { Name: "Subcontract", width: "5rem", Label: "Subcontract", Type:"Boolean",valueHelp:false,Visible:false},
+      // { Name: "Overdue", width: "5rem", Label: "Overdue", Type:"Boolean",valueHelp:false,Visible:false},
+      // { Name: "Subcontract", width: "5rem", Label: "Subcontract", Type:"Boolean",valueHelp:false,Visible:false},
 
 
     
     ]
 
     const DetailHeader = [
-      { Label: "Company Code", Path: "CompanyCode",Type:"String", valueHelp:true},
-      { Label: "Queue Date", Path: "QueueDate", Type: "Date", valueHelp:false },
-      { Label: "เวลาถึงโรงงาน", Path: "QueueTime", Type: "Time", valueHelp:false },
-      { Label: "เวลาถึงลูกค้า", Path: "QueueTimeTo", Type: "Time", valueHelp:false },
-      { Label: "รหัสคู่ค้า", Path: "Customer",Type:"String", valueHelp:true },
-      { Label: "ประเภทรถ", Path: "VehicleType" ,Type:"String", valueHelp:false},
-      { Label: "ทะเบียนรถ", Path: "VehicleName",Type:"String", valueHelp:false },
-      { Label: "หมายเหตุ", Path: "Remark",Type:"String", valueHelp:false }
+      { Label: "Company Code", Path: "CompanyCode",Name: "CompanyCode",Type:"String", valueHelp:true},
+      { Label: "Queue Date", Path: "QueueDate", Name: "QueueDate", Type: "Date", valueHelp:false },
+      { Label: "เวลาถึงโรงงาน", Path: "QueueTime",Name: "QueueTime", Type: "Time", valueHelp:false },
+      { Label: "เวลาถึงลูกค้า", Path: "QueueTimeTo",Name: "QueueTimeTo", Type: "Time", valueHelp:false },
+      { Label: "รหัสคู่ค้า", Path: "Customer",Name: "Customer",Type:"String", valueHelp:true },
+      { Label: "ประเภทรถ", Path: "VehicleType" , Name: "VehicleType",Type:"String", valueHelp:false},
+      { Label: "ทะเบียนรถ", Path: "VehicleName", Name: "VehicleName",Type:"String", valueHelp:false },
+      { Label: "หมายเหตุ", Path: "Remark", Name: "Remark",Type:"String", valueHelp:false }
 
     ]
     
