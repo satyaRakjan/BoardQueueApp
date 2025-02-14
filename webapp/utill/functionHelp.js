@@ -169,7 +169,14 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure",], function
                         { Label: "CompanyCode", FieldName: "CompanyCode", Type: "Text", Key: "", DescKey: '', Filter: "X" },
                          ];
                  break;
-                    
+                 case "Supplier":
+                    result.title = "Supplier";
+                    result.vPath_f4 = "/SupplierHelpSet";
+                    result.aCol = [{ Label: "Supplier", FieldName: "Supplier", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                    { Label: "Name", FieldName: "Name", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    { Label: "City", FieldName: "City", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                ];
+                 break;
                 case "CompanyCode":
                     result.title = "QueueType";
                     result.vPath_f4 = "/CompanyHelpSet"
@@ -207,14 +214,7 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure",], function
                     { Label: "City", FieldName: "City", Type: "Text", Key: "", DescKey: '', Filter: "X" },
                 ];
                  break;
-                 case "Supplier":
-                    result.title = "Supplier";
-                    result.vPath_f4 = "/SupplierHelpSet";
-                    result.aCol = [{ Label: "Supplier", FieldName: "Supplier", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
-                    { Label: "Name", FieldName: "Name", Type: "Text", Key: "", DescKey: '', Filter: "X" },
-                    { Label: "City", FieldName: "City", Type: "Text", Key: "", DescKey: '', Filter: "X" },
-                ];
-                 break;
+         
                 case "QueueType":
                     result.title = "QueueType";
                     result.vPath_f4 = "/QueueTypeHelpSet";

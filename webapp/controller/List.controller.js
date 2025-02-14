@@ -209,6 +209,15 @@ sap.ui.define([
                               oEvent.getSource().setValue(data_f4.Customer);
                               break;
                           case "QueueType":
+                            
+                            if(data_f4.QueueType === "1"){
+                              that.QueueModel.setProperty("/Header/Customer","")
+
+                            }else if(data_f4.QueueType === "2"){
+                              that.QueueModel.setProperty("/Header/Supplier","")
+
+                            }
+                            // that.QueueModel
                             oEvent.getSource().setValue(data_f4.QueueType);
                             break;
                           case "Material":
@@ -233,166 +242,36 @@ sap.ui.define([
  
     createDialog: function(){
       var that = this;
-      var dataModel = this.getOwnerComponent().getModel("CreateQList");
-      var oModel = new JSONModel({
-        CreateQueueList:[],
-        Header : {
-          QueueDate: "",
-          QueueTime: "",
-          QueueTimeTo: "",
-          Supplier: "",
-          VehicleName: "",
-          Remark: ""
-        }
-      });
-      console.log( that.structureList)
+    //   const  CreateQueueForm = that.structureList.CreateQueueForm.filter(item => item.Visible === true);
+    //   const getDefaultValue = (type) => {
+    //     switch (type) {
+    //         case "String": return "";
+    //         case "Decimal": return "0";
+    //         case "Boolean": return false;
+    //         case "Time": return {ms:0,__edmType:"Edm.Time"};
+    //         default: return null; // Default case for unknown types
+    //     }
+    // };
+    
+    //     var HeaderProperty = that.structureList.CreateQueueForm.reduce((acc, field) => {
+    //         acc[field.Name] = getDefaultValue(field.Type);
+    //         return acc;
+    //     }, {});
+
+    //   var oModel = new JSONModel({
+    //     CreateQueueList:[],
+    //     Header : HeaderProperty
+    //   });
+    //   console.log( that.structureList)
       // console.log(that.getView().getModel("List"))
       this._CreateQueueDialog = Fragment.load({
         id: this.createId("CreateQueueDialog"), 
         name: "zobre.view.fragment.createQueue",
         controller: this,
       }).then(function (oDialog) {
-        oDialog.setModel(oModel,"CreateQueue");
-        var oForm  = Fragment.byId(that.createId("CreateQueueDialog"),"FormCreateQueue");
-        var oTable = Fragment.byId(that.createId("CreateQueueDialog"),"createQueueToolTable");
-        var oFormContainer = new sap.ui.layout.form.FormContainer();
-        const  CreateQueueForm = that.structureList.CreateQueueForm.filter(item => item.Visible === true);
-        CreateQueueForm.forEach(item => {
-              // Create label
-              var oInput;
-              // Create input field based on type
-              var oControl  = new sap.m.Input({
-                name: item.Name,
-              });
-              if(item.ValueHelp === true){
-                oInput = new sap.m.Input({
-                  name: item.Name,
-                  showValueHelp : true,
-                  valueHelpRequest: that.onValueRequest.bind(that) 
-                  });
-        
-          
-              }else{
-                switch (item.Field) {
-                  case "Date":
-                    oInput = new sap.m.DatePicker({
-                      name: item.Name,
-                      valueFormat: "yyyy-MM-dd"
-                  });
-                      break;
-                  case "Time":
-                    oInput = new sap.m.TimePicker({
-                      name: item.Name,
-                          width: "8rem",
-                          displayFormat: "HH:mm:ss",
-                          valueFormat: "HH:mm:ss"
-                      });
-                      break;
-                  case "LongText":
-                    oInput = new sap.m.TextArea({
-                      name: item.Name,
-              
-                      });
-                      break;
-                  case "Text":
-                        oInput = new sap.m.Input({
-                          name: item.Name,
-                    
-                          });
-                       break;
-                  default:
-                      oControl = new sap.m.Input({
-                        name: item.Name,
-             
-                      });
-              }
-              }
-         
-              console.log(oControl)
-             
+        // oDialog.setModel(oModel,"CreateQueue");
+       
 
-              var oFormElement = new sap.ui.layout.form.FormElement({
-                label: item.Label,
-                fields: [oInput]
-              });
-            oFormElement.getLabelControl().setRequired(item.require)
-            
-
-            oFormContainer.addFormElement(oFormElement);
-          
-        });
-        oForm.addFormContainer(oFormContainer);
-
-        const filteredColumnData = that.structureList.CreateQueueTable.filter(item => item.Visible === true);
-
-        filteredColumnData.forEach(item => {
-          // Create label
-      
-          // Create input field based on type
-          var  oColumn = new sap.ui.table.Column({
-            label: item.Label,
-            width:item.width
-            // width: "11rem",
-            // visible: val.visible,
-            // sortProperty: val.valueID,
-            // filterProperty: val.valueID,
-          });
-          var setTemplate =  new sap.m.Text({
-            value: {
-              path: "CreateQueue>" + item.Name,
-            },
-            valueLiveUpdate:true
-          });
-     
-          switch (item.Type) {
-              case "Date":
-               
-                  break;
-              case "Time":
-              
-                  break;
-              case "ValueHelp":
-               
-                  break;
-              default:
-                setTemplate = new sap.m.Input({
-                  name:item.Name,
-                  value: {
-                    path: "CreateQueue>" + item.Name,
-                  },
-                  valueLiveUpdate:true
-                });
-          }
-          if(item.valueHelp === true){
-            setTemplate.setShowValueHelp(true);
-            setTemplate.attachValueHelpRequest(that.onValueRequest.bind(that));
-            // handleValueHelp
-          }else{
-
-          }
-          oColumn.setTemplate(setTemplate);
-          oTable.addColumn(oColumn);
-
-          oTable.bindAggregation(
-            "rows",
-            {
-              path: "CreateQueue>/CreateQueueList",
-            },
-            true
-          );
-
-      
-      
-    });
-
-      //   oTable.bindItems({
-      //     path: "List>/QueueList",
-      //     template: new sap.m.ColumnListItem({
-      //         cells: that.structureList.CreateQueueTable.map(function(sItem) {
-      //             return new Text({ text: "{QueueModel>" + sItem.Name + "}" });
-      //         })
-      //     })
-      // });
 
         that.getView().addDependent(oDialog);
         return oDialog;
@@ -400,26 +279,23 @@ sap.ui.define([
 
 
     },
-    onPressCreateQueue: function(oEvent){
-      this._CreateQueueDialog.then(
-        function (oDialog) {
-          this.CreateQueueView = oDialog;
-          // oDialog.setModel(oDialogModel);
-          oDialog.open();
-        }.bind(this)
-      );
+
+    formatVisible: function(sType,sName){
+
+      var setVisible = false;
+      if(sType === "1" && sName === "Supplier"){
+  
+        setVisible = true;
+        // this._CreateQueueDialog.getModel("CreateQueue").setProperty("/CreateQueue>/Header/Customer", " ");
+      }else if(sType === "2" && sName === "Customer"){
+        setVisible = true;
+        // this._CreateQueueDialog.setProperty("/CreateQueue>/Header/Supplier", " ");
+      }else{
+        setVisible = false;
+      }
+      return setVisible;
     },
-    _onCreateQueue : function(oEvent){
-      var QueueModel = this.CreateQueueView.getModel("CreateQueue");
-      var Header = QueueModel.getProperty("/Header");
-
-      var HeaderStruc = this.structureList.CreateQueueForm;
-      var ItemsStruc = this.structureList.CreateQueueTable;
-      var oForm  = Fragment.byId(this.createId("CreateQueueDialog"),"FormCreateQueue");
-      var oTable = Fragment.byId(this.createId("CreateQueueDialog"),"createQueueToolTable");
-      //oForm.getFormContainers()[0].getFormElements()
-      // var HeaderProperty = {} ;
-
+    onPressCreateQueue: function(oEvent){
       const getDefaultValue = (type) => {
         switch (type) {
             case "String": return "";
@@ -428,63 +304,275 @@ sap.ui.define([
             case "Time": return {ms:0,__edmType:"Edm.Time"};
             default: return null; // Default case for unknown types
         }
-    };
+      };
     
-      // Transform the array into an object
-      var HeaderProperty = HeaderStruc.reduce((acc, field) => {
-          acc[field.Name] = getDefaultValue(field.Type);
-          return acc;
-      }, {});
+        var HeaderProperty = this.structureList.CreateQueueForm.reduce((acc, field) => {
+            acc[field.Name] = getDefaultValue(field.Type);
+            return acc;
+        }, {});
 
-      console.log(HeaderProperty)
+      var oModel = new JSONModel({
+        CreateQueueList:[],
+        Header : HeaderProperty
+      });
+      var that = this;
+      const  CreateQueueForm = that.structureList.CreateQueueForm.filter(item => item.Visible === true);
+
+      this._CreateQueueDialog.then(
+        function (oDialog) {
+          this.CreateQueueView = oDialog;
+          oDialog.setModel(oModel,"CreateQueue");
+          this.QueueModel = this.CreateQueueView.getModel("CreateQueue");
+          var oForm  = Fragment.byId(that.createId("CreateQueueDialog"),"FormCreateQueue");
+          var oTable = Fragment.byId(that.createId("CreateQueueDialog"),"createQueueToolTable");
+          var oFormContainer = new sap.ui.layout.form.FormContainer();
+          oForm.removeAllFormContainers();
+          oTable.removeAllColumns();
+          CreateQueueForm.forEach(item => {
+        
+                var setVisible = true;
+                var oInput  = new sap.m.Input({
+                  value: { path:"CreateQueue>/Header/"+ item.Name } ,
+                  name: item.Name,
+                });
+  
+                switch (item.ValueHelp) {
+                  case true:
+                    switch (item.Name) {
+  
+  
+                      case "Supplier":
+                      case "Customer":
+                        oInput = new sap.m.Input({
+                          value: { path:"CreateQueue>/Header/"+ item.Name } ,
+                          name: item.Name,
+                          showValueHelp : true,
+                          valueHelpRequest: that.onValueRequest.bind(that) 
+                        });
+  
+                        setVisible = {
+                          parts: [{path:"CreateQueue>/Header/QueueType"},{value:item.Name}],
+                          formatter: that.formatVisible.bind(that)
+                        }
+                      break;
+                      case "QueueType":
+                        console.log(false)
+                        oInput = new sap.m.Input({
+                          value: { path:"CreateQueue>/Header/"+ item.Name },
+                          valueLiveUpdate: true,
+                          name: item.Name,
+                          showValueHelp : true,
+                          valueHelpRequest: that.onValueRequest.bind(that),
+                        });
+  
+  
+                      break;
+                      default:
+                        oInput = new sap.m.Input({
+                          value: { path:"CreateQueue>/Header/"+ item.Name } ,
+                          name: item.Name,
+                          showValueHelp : true,
+                          valueHelpRequest: that.onValueRequest.bind(that) 
+                        });
+                    }
+                    break;
+                  case false:
+                    switch (item.Field) {
+                      case "Date":
+                        oInput = new sap.m.DatePicker({
+                          value: { path:"CreateQueue>/Header/"+ item.Name } ,
+                          name: item.Name,
+                          valueFormat: "yyyy-MM-dd"
+                      });
+                          break;
+                      case "Time":
+                        oInput = new sap.m.TimePicker({
+                          value: { path:"CreateQueue>/Header/"+ item.Name,
+                            type: "sap.ui.model.odata.type.Time",
+                            constraints:{ displayFormat: 'Time' }
+                           } ,
+                          name: item.Name,
+                          width: "8rem",
+                          displayFormat: "HH:mm:ss",
+                          valueFormat: "HH:mm:ss"
+                          });
+                          break;
+                      case "LongText":
+                        oInput = new sap.m.TextArea({
+                          name: item.Name,
+                          value: { path:"CreateQueue>/Header/"+ item.Name } 
+                          });
+                          break;
+                      case "Text":
+                            oInput = new sap.m.Input({
+                              name: item.Name,
+                              value: { path:"CreateQueue>/Header/"+ item.Name } 
+                              });
+                           break;
+                      default:
+                        oInput = new sap.m.Input({
+                            name: item.Name,
+                            value: { path:"CreateQueue>/Header/"+ item.Name } 
+                          });
+                  }
+                  break;
+                }
+  
+           
+               
+  
+                var oFormElement = new sap.ui.layout.form.FormElement({
+                  visible: setVisible,
+                  label: item.Label,
+                  fields: [oInput]
+                });
+                
+              oFormElement.getLabelControl().setRequired(item.require)
+              
+  
+              oFormContainer.addFormElement(oFormElement);
+            
+          });
+          oForm.addFormContainer(oFormContainer);
+  
+          const filteredColumnData = that.structureList.CreateQueueTable.filter(item => item.Visible === true);
+  
+          filteredColumnData.forEach(item => {
+            // Create label
+        
+            // Create input field based on type
+            var  oColumn = new sap.ui.table.Column({
+              label: item.Label,
+              width:item.width
+      
+            });
+            var setTemplate =  new sap.m.Text({
+              value: {
+                path: "CreateQueue>" + item.Name,
+              },
+              // valueLiveUpdate:true
+            });
+       
+            switch (item.Type) {
+                case "Date":
+                 
+                    break;
+                case "Time":
+                
+                    break;
+                case "ValueHelp":
+                 
+                    break;
+                default:
+                  setTemplate = new sap.m.Input({
+                    name:item.Name,
+                    value: {
+                      path: "CreateQueue>" + item.Name,
+                    },
+                    valueLiveUpdate:true
+                  });
+            }
+            if(item.valueHelp === true){
+              setTemplate.setShowValueHelp(true);
+              setTemplate.attachValueHelpRequest(that.onValueRequest.bind(that));
+              // handleValueHelp
+            }else{
+  
+            }
+            oColumn.setTemplate(setTemplate);
+            oTable.addColumn(oColumn);
+  
+            oTable.bindAggregation(
+              "rows",
+              {
+                path: "CreateQueue>/CreateQueueList",
+              },
+              true
+            );
+  
+        
+        
+        });
+
+          // oDialog.setModel(oDialogModel);
+          oDialog.open();
+        }.bind(this)
+      );
+    },
+    _onCreateQueue : function(oEvent){
+      // CreateQueueModel
+      var Header = this.QueueModel.getProperty("/Header");
+      let ListItems = this.QueueModel.getProperty("/CreateQueueList");
+      let HeaderProperty =  {...Header};
+      HeaderProperty["NavItem"]  = ListItems;
+
+      var oForm  = Fragment.byId(this.createId("CreateQueueDialog"),"FormCreateQueue");
+      var oTable = Fragment.byId(this.createId("CreateQueueDialog"),"createQueueToolTable");
+   
+     
       var checkValidate = [];
 
       oForm.getFormContainers()[0].getFormElements().forEach(function(oElement) {
       
-        console.log(oElement)
         var getField = oElement.getFields()[0];
+
         if(oElement.getLabelControl().getRequired() === true) {
-          if(getField.getValue().length > 0){
-            getField.setValueState("None")
-            checkValidate.push(true)
-
-          }else{
-            checkValidate.push(false)
-
-            getField.setValueState("Error")
-
-
-          }
+              switch (getField.getName()) {
+                  case "Supplier":
+                    if(Header.QueueType === "1"){
+                      if(getField.getValue().length > 0){
+                        getField.setValueState("None")
+                        checkValidate.push(true)
+            
+                      }else{
+                        checkValidate.push(false)
+                        getField.setValueState("Error")
+                      }
+                    }else{
+                      getField.setValueState("None")
+                      checkValidate.push(true)
+                    }
+                 
+                  break;
+                  case "Customer":
+                    if(Header.QueueType === "2"){
+                      if(getField.getValue().length > 0){
+                        getField.setValueState("None")
+                        checkValidate.push(true)
+            
+                      }else{
+                        checkValidate.push(false)
+                        getField.setValueState("Error")
+                      }
+                    }else{
+                      getField.setValueState("None")
+                        checkValidate.push(true)
+                    }
+                 
+                  break;
+                  default:
+                    if(getField.getValue().length > 0){
+                      getField.setValueState("None")
+                      checkValidate.push(true)
           
-          // getField.setvalueState("Error")
-        }else{
-          // getField.setvalueState("None")
-        }
-
-          if(HeaderProperty.hasOwnProperty(getField.getName()) === true){
-            switch (getField.getName()) {
-              case "QueueDate":
-                HeaderProperty[getField.getName()] = getField.getValue() ;
-                break;
-              case "QueueTime":
-              case "QueueTimeTo":
+                    }else{
+                      checkValidate.push(false)
+                      getField.setValueState("Error")
+                    }
+              }
+          
                
-              HeaderProperty[getField.getName()] =  functionHelp.formatTime(getField.getValue()) ;
-                break;
-              default:
-                HeaderProperty[getField.getName()] = getField.getValue() ;
+            
     
-            }
-            // if(ItemProperty.hasOwnProperty(getField.getName()) === true){
+          
+       
+          
+        }else{
 
-            // }
-
-          }
+        }
       })
-      console.log(HeaderProperty)
-      console.log(oTable.getRows())
-      var ListItems = [];
-      console.log( oTable.getBinding("rows"))
+      console.log(checkValidate)
+
       oTable.getRows().forEach(function(oElement) {
 
         var getBiding = oElement.getBindingContext("CreateQueue");
@@ -509,47 +597,14 @@ sap.ui.define([
         }
       })  
  
-      
-  
-
-
-      oTable.getBinding("rows").getCurrentContexts().forEach(function(oElement) {
-        var ItemProperty = ItemsStruc.reduce((acc, field) => {
-          acc[field.Name] = getDefaultValue(field.Type);
-          return acc;
-        },{})
-        Object.entries(oElement.getObject()).forEach(([key, value]) => {
-            if(ItemProperty.hasOwnProperty(key) === true){
-              ItemProperty[key] = value.toString()
-
-            }
-       
-        });
-        ListItems.push(ItemProperty);
-
-
-      })
-
-      // console.log(oTable.getBinding("rows").getCurrentContexts()[0].getObject())
-
-      // var PostDB = this.createOdata("CreateRefOrderSet", {
-      //   ItemRefOrder: testpost,
-      // });
-      console.log(HeaderProperty)
-      HeaderProperty["NavItem"] = ListItems;
-      
-
-  
-
       if(ListItems.length > 0){
         let allTrue = checkValidate.every(value => value === true);
+        // true
         if(allTrue === true){
-          console.log(HeaderProperty)
           this.CreateQueueView.close();
               var PostDB = this.createOdata("QueueHeaderSet", HeaderProperty);
                   PostDB.then(function (data) {
                     console.log(data.Queue)
-                    //  MessageBox.success("สร้างคิวสำเร็จ");
                     MessageBox.success("หมายเลขคิว " + data.Queue, {
                       title: "สร้างคิวสำเร็จ",
                       actions: ["Copy to Clipboard", sap.m.MessageBox.Action.CLOSE],
@@ -580,11 +635,13 @@ sap.ui.define([
      
     },
     _onAddItemQueue : function(){
-     var QueueModel = this.CreateQueueView.getModel("CreateQueue");
-     var QueueList = QueueModel.getProperty("/CreateQueueList");
-    const filteredArray = this.structureList.CreateQueueTable.filter((obj) => obj.Visible === true);
+    //  var QueueModel = this.CreateQueueView.getModel("CreateQueue");
+     var QueueList = this.QueueModel.getProperty("/CreateQueueList");
+    const filteredArray = this.structureList.CreateQueueTable;
 
+    // .filter((obj) => obj.Visible === true)
   
+     
 
      const CreateValues = filteredArray.reduce((acc, item) => {
       let defaultValue;
@@ -613,7 +670,7 @@ sap.ui.define([
     }, {});
       console.log(CreateValues)
      QueueList.push(CreateValues);
-     QueueModel.refresh(true)
+     this.QueueModel.refresh(true)
 
  
    },

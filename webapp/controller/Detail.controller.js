@@ -90,11 +90,24 @@ sap.ui.define([
       },
       bidingForm:function(sType){
         this.headerForm.removeAllContent();
-
-        const filteredColumnData = this.structureList.DetailHeader;
+        let QeueuType = this.ViewModel.getProperty("/Detail/QueueType");
+        var filteredColumnData = this.structureList.DetailHeader;
         var that = this;
 
-        filteredColumnData.forEach(function (oItem) {
+        if(QeueuType === "1"){
+          filteredColumnData = filteredColumnData.map(item => 
+            item.Name === "Supplier" ? { ...item, Visible: false } : item
+          );
+        
+        }else if(QeueuType === "2"){
+          filteredColumnData = filteredColumnData.map(item => 
+            item.Name === "Customer" ? { ...item, Visible: false } : item
+          );
+
+        }
+        let getColumnData = filteredColumnData.filter(item => item.Visible === true);
+
+        getColumnData.forEach(function (oItem) {
           var oControl;
           var oView;
           var oEdit;
@@ -125,8 +138,8 @@ sap.ui.define([
                       type: "sap.ui.model.odata.type.Time",
                       constraints:{ displayFormat: 'Time' }
                    
-                    }
-                    ,displayFormat: "HH:mm:ss",
+                    },
+                    displayFormat: "HH:mm:ss",
                     valueFormat: "HH:mm:ss"
                 });
                 oEdit = new sap.m.TimePicker({ 
@@ -139,7 +152,7 @@ sap.ui.define([
                 });
                 break;
             default:
-              oView = new sap.m.Text({ text:  { path:"Detail>/Detail/"+ oItem.Path }  }); // Default case
+              oView = new sap.m.Text({ text: { path:"Detail>/Detail/"+ oItem.Path } }); // Default case
                oEdit = new sap.m.Input({ value: { path:"Detail>/EditData/"+ oItem.Path }
                 ,name:oItem.Path });
               }
@@ -163,7 +176,6 @@ sap.ui.define([
         var that = this;
         that.oTable.removeAllColumns();
         const filteredColumnData = that.structureList.CreateQueueTable.filter(item => item.Visible === true);
-        console.log(filteredColumnData)
         filteredColumnData.forEach(item => {
           var setTemplate,viewTemplate,editTemplate;
 
@@ -423,8 +435,8 @@ sap.ui.define([
       },
       onExitFullScreen: function () {
         this.oFCL.setLayout(fioriLibrary.LayoutType.TwoColumnsMidExpanded);
-        this.oButtons .setProperty("/fullScreen", true);
-        this.oButtons .setProperty("/exitFullScreen", false);
+        this.oButtons.setProperty("/fullScreen", true);
+        this.oButtons.setProperty("/exitFullScreen", false);
       },
       fetchOdata: function (EntityName, oExpand, oFilter) {
       

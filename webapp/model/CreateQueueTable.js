@@ -14,10 +14,10 @@ function (JSONModel, Device,) {
       {Name : "QueueTime",Type:"Time",require:true,Field : "Time",Visible : true,ValueHelp:false,Label : "Queue Time From",},
       {Name : "QueueTimeTo",Type:"Time",require:true,Field : "Time",Visible : true,ValueHelp:false,Label : "Queue Time To",},
       {Name : "LoadDate",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "LoadDate",},
-      {Name : "Shipcond",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:true,Label : "Shipcond",},
+      {Name : "Shipcond",Type:"String",require:false,Field : "Text",Visible : true,ValueHelp:true,Label : "Shipcond",},
       {Name : "TransportGrp",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "TransportGrp",},
       {Name : "VehicleName",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:false,Label : "ทะเบียนรถ",},
-      {Name : "Supplier",Type:"String",require:true,Field : "Text",Visible : false,ValueHelp:true,Label : "รหัสคู่ค้า",},
+      {Name : "Supplier",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:true,Label : "รหัสคู่ค้า",},
       {Name : "Customer",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:true,Label : "รหัสคู่ค้า",},
       {Name : "ETADate",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "ETADate",},
       {Name : "ETDDate",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "ETDDate",},
@@ -119,8 +119,8 @@ function (JSONModel, Device,) {
       { Name: "BaseUnit",require:true, width: "10rem", Label: "BaseUnit", Type: "String",valueHelp:true,Visible:true },
       { Name: "Plant", width: "10rem",require:false, Label: "Plant", Type: "String",valueHelp:true ,Visible:false},
       { Name: "ReqDate", width: "5rem",require:false, Label: "ReqDate", Type:"String",valueHelp:false,Visible:false},
-      { Name: "Pallet", width: "5rem",require:false, Label: "Pallet", Type:"Decimal",valueHelp:false,Visible:false},
-      { Name: "PalletQty", width: "5rem",require:false, Label: "PalletQty", Type:"Decimal",valueHelp:false,Visible:false},
+      // { Name: "Pallet", width: "5rem",require:false, Label: "Pallet", Type:"Decimal",valueHelp:false,Visible:false},
+      // { Name: "PalletQty", width: "5rem",require:false, Label: "PalletQty", Type:"Decimal",valueHelp:false,Visible:false},
       { Name: "CostCenter", width: "5rem",require:false, Label: "CostCenter", Type:"String",valueHelp:false,Visible:false},
       { Name: "Owner", width: "5rem",require:false, Label: "Owner", Type:"String",valueHelp:false,Visible:false},
       { Name: "DocNote", width: "5rem",require:false, Label: "DocNote", Type:"String",valueHelp:false,Visible:false},
@@ -144,14 +144,15 @@ function (JSONModel, Device,) {
     ]
 
     const DetailHeader = [
-      { Label: "Company Code", Path: "CompanyCode",Name: "CompanyCode",Type:"String", valueHelp:true},
-      { Label: "Queue Date", Path: "QueueDate", Name: "QueueDate", Type: "Date", valueHelp:false },
-      { Label: "เวลาถึงโรงงาน", Path: "QueueTime",Name: "QueueTime", Type: "Time", valueHelp:false },
-      { Label: "เวลาถึงลูกค้า", Path: "QueueTimeTo",Name: "QueueTimeTo", Type: "Time", valueHelp:false },
-      { Label: "รหัสคู่ค้า", Path: "Customer",Name: "Customer",Type:"String", valueHelp:true },
-      { Label: "ประเภทรถ", Path: "VehicleType" , Name: "VehicleType",Type:"String", valueHelp:false},
-      { Label: "ทะเบียนรถ", Path: "VehicleName", Name: "VehicleName",Type:"String", valueHelp:false },
-      { Label: "หมายเหตุ", Path: "Remark", Name: "Remark",Type:"String", valueHelp:false }
+      { Label: "Company Code", Path: "CompanyCode",Name: "CompanyCode",Type:"String", valueHelp:true,Visible:true},
+      { Label: "Queue Date", Path: "QueueDate", Name: "QueueDate", Type: "Date", valueHelp:false,Visible:true },
+      { Label: "เวลาถึงโรงงาน", Path: "QueueTime",Name: "QueueTime", Type: "Time", valueHelp:false,Visible:true },
+      { Label: "เวลาถึงลูกค้า", Path: "QueueTimeTo",Name: "QueueTimeTo", Type: "Time", valueHelp:false,Visible:true },
+      { Label: "รหัสคู่ค้า", Path: "Supplier",Name: "Supplier",Type:"String", valueHelp:true,Visible:true },
+      { Label: "รหัสคู่ค้า", Path: "Customer",Name: "Customer",Type:"String", valueHelp:true,Visible:true },
+      { Label: "ประเภทรถ", Path: "VehicleType" , Name: "VehicleType",Type:"String", valueHelp:false,Visible:true},
+      { Label: "ทะเบียนรถ", Path: "VehicleName", Name: "VehicleName",Type:"String", valueHelp:false,Visible:true },
+      { Label: "หมายเหตุ", Path: "Remark", Name: "Remark",Type:"String", valueHelp:false,Visible:true }
 
     ]
     
