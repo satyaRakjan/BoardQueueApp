@@ -4,24 +4,7 @@ sap.ui.define([
 ], 
 function (JSONModel, Device,) {
     "use strict";
-    // {
-    //     Name : "ReFetch",
-    //     Key : false,
-    //     Type : String,
-    //     Filter : true,
-    //     Visible : false,
-    //     Label : "Filter Table",
-    //     TableConfig:{
-    //         RowType :"CheckBox",
-    //         Importance:"High",
-    //         hAlign:"Center",
-    //     },
-    //     FilterConfig:{
-    //         Goup:"Second",
-    //         FilterType :"CheckBox",
-    //         visibleInFilterBar:true,
-    //     }
-    // },
+
     const UsedList = [
       {
         Name : "Status",
@@ -34,6 +17,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -52,6 +36,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -70,6 +55,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"First",
@@ -88,6 +74,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -106,6 +93,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -116,13 +104,14 @@ function (JSONModel, Device,) {
         Name : "QueueType",
         Key : false,
         Type : String,
-        Filter : false,
-        Visible : false,
+        Filter : true,
+        Visible : true,
         Label : "Queue Type",
         TableConfig:{
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            Data:true
         },
         FilterConfig:{
             Goup:"First",
@@ -134,12 +123,13 @@ function (JSONModel, Device,) {
         Key : false,
         Type : String,
         Filter : false,
-        Visible : false,
+        Visible : true,
         Label : "Queue Type Description",
         TableConfig:{
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -157,6 +147,7 @@ function (JSONModel, Device,) {
             RowType :"Date",
             Importance:"High",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"First",
@@ -193,10 +184,11 @@ function (JSONModel, Device,) {
             RowType :"Time",
             Importance:"None",
             hAlign:"Center",
+            Data:true
         },
         FilterConfig:{
             Goup:"First",
-            FilterType :"ComboBox",
+            FilterType :"Time",
             visibleInFilterBar:true,
             customControl:true
         }
@@ -211,10 +203,11 @@ function (JSONModel, Device,) {
             RowType :"Time",
             Importance:"None",
             hAlign:"Center",
+            Data:true
         },
         FilterConfig:{
             Goup:"First",
-            FilterType :"ComboBox",
+            FilterType :"Time",
             visibleInFilterBar:true,
             customControl:true
         }
@@ -229,12 +222,13 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
             FilterType :"ComboBox",
             visibleInFilterBar:true,
-            customControl:false
+            customControl:false,
         }
     },{
         Name : "ShipcondDesc",
@@ -247,6 +241,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -265,6 +260,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:true
         },
         FilterConfig:{
             Goup:"Second",
@@ -274,7 +270,7 @@ function (JSONModel, Device,) {
         }
     },{
         Name : "Supplier",
-        Key : false,
+        Key : true,
         Type : String,
         Filter : true,
         Visible : true,
@@ -283,12 +279,13 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
-            Goup:"Second",
+            Goup:"First",
             FilterType :"ComboBox",
             visibleInFilterBar:true,
-            customControl:true
+            customControl:false
         }
     },{
         Name : "SupplierName",
@@ -301,6 +298,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -310,19 +308,20 @@ function (JSONModel, Device,) {
         }
     },{
         Name : "Customer",
-        Key : false,
+        Key : true,
         Type : String,
-        Filter : false,
+        Filter : true,
         Visible : true,
         Label : "Customer",
         TableConfig:{
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
-            Goup:"Second",
-            FilterType :"Text",
+            Goup:"First",
+            FilterType :"ComboBox",
             visibleInFilterBar:true,
             customControl:false
         }
@@ -337,6 +336,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -355,6 +355,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -373,6 +374,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -516,6 +518,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"First",
@@ -534,6 +537,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -614,7 +618,7 @@ function (JSONModel, Device,) {
             customControl:false
         }
     },{
-        Name : "CreateBy",
+        Name : "CreatedBy",
         Key : false,
         Type : String,
         Filter : true,
@@ -624,6 +628,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            Data:true
         },
         FilterConfig:{
             Goup:"First",
@@ -695,6 +700,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:true
         },
         FilterConfig:{
             Goup:"Second",
@@ -749,6 +755,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            Data:true
         },
         FilterConfig:{
             Goup:"Second",
@@ -767,6 +774,7 @@ function (JSONModel, Device,) {
             RowType :"Date",
             Importance:"None",
             hAlign:"Center",
+            Data:true
         },
         FilterConfig:{
             Goup:"Second",

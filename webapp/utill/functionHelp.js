@@ -1,4 +1,5 @@
-sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure",], function (JSONModel,structure) {
+sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",], function (JSONModel,structure,Filter,FilterOperator) {
     "use strict";
     var HeaderStruc =  structure.structure().CreateQueueForm;
     var ItemsStruc =  structure.structure().CreateQueueTable;

@@ -143,7 +143,7 @@ sap.ui.define([
                   var path = oBindingContext.getPath();
                   var model = oBindingContext.getModel();
                   var data = model.getProperty(path);
-                  console.log(data)
+                  console.log(path)
 
               }
               // var title = "";
@@ -174,8 +174,9 @@ sap.ui.define([
               var oFilters = [];
               switch (sName) {
                 case "BaseUnit":
+                  console.log(data)
                   // if ((data.Plant != "" || data.Plant != null ) && (data.Sloc != "" || data.Sloc != null )) {
-                  oFilters.push(new Filter("Material", FilterOperator.EQ, data.Material));
+                  oFilters.push(new Filter("Material", FilterOperator.EQ, data.Data.Material));
                   // }
       
                   break;
@@ -188,39 +189,54 @@ sap.ui.define([
               await functionHelp.ValueHelpShow(getValueStru.title, getValueStru.vPath_f4, getValueStru.aCol, oModel, oFilters).then(async function (oData) {
                   // console.log(oData);
                   for (const data_f4 of oData) {
-                    console.log(oData)
+                    console.log(data_f4)
                       switch (sName) {
                         case "BaseUnit":
                           oEvent.getSource().setValue(data_f4.UoM);
                           break;
                          case "CompanyCode":
+                          that.QueueModel.setProperty("/Header/CompanyName",data_f4.CompanyName);
                           oEvent.getSource().setValue(data_f4.CompanyCode);
                           break;
                           case "Shipcond":
+                            that.QueueModel.setProperty("/Header/ShipcondDesc",data_f4.Description);
                             oEvent.getSource().setValue(data_f4.ShipCond);
                            break;
                            case "Plant":
+                            that.QueueModel.setProperty("/Header/PlantName",data_f4.Name);
                             oEvent.getSource().setValue(data_f4.Plant);
                            break;
                           case "Supplier":
+                            that.QueueModel.setProperty("/Header/SupplierName",data_f4.Name);
                             oEvent.getSource().setValue(data_f4.Supplier);
                             break;
                           case "Customer":
+                            that.QueueModel.setProperty("/Header/CustomerName",data_f4.Name);
                               oEvent.getSource().setValue(data_f4.Customer);
                               break;
                           case "QueueType":
-                            
+                            that.QueueModel.setProperty("/Header/QueueTypeDesc",data_f4.Description);
+
                             if(data_f4.QueueType === "1"){
-                              that.QueueModel.setProperty("/Header/Customer","")
+                              that.QueueModel.setProperty("/Header/Data/Customer","");
+                              that.QueueModel.setProperty("/Header/CustomerName","");
 
                             }else if(data_f4.QueueType === "2"){
-                              that.QueueModel.setProperty("/Header/Supplier","")
+                              that.QueueModel.setProperty("/Header/Data/Supplier","");
+                              that.QueueModel.setProperty("/Header/SupplierName","");
 
                             }
                             // that.QueueModel
                             oEvent.getSource().setValue(data_f4.QueueType);
                             break;
                           case "Material":
+                            console.log(oEvent.getSource())
+                            console.log(data_f4.Description)
+                            if(path){
+                             that.QueueModel.setProperty(path+"/MaterialDes",data_f4.Description)
+
+                            }
+
                               oEvent.getSource().setValue(data_f4.Material);
                             break;
 
@@ -306,17 +322,24 @@ sap.ui.define([
         }
       };
     
-        var HeaderProperty = this.structureList.CreateQueueForm.reduce((acc, field) => {
+        var HeaderProperty = this.structureList.QueueHeader.reduce((acc, field) => {
             acc[field.Name] = getDefaultValue(field.Type);
             return acc;
         }, {});
 
+        var HeaderData = this.structureList.HeaderData.reduce((acc, field) => {
+          acc[field.Name] = getDefaultValue(field.Type);
+          return acc;
+      }, {});
+      HeaderProperty["Data"] = HeaderData;
+      console.log(HeaderProperty)
       var oModel = new JSONModel({
         CreateQueueList:[],
         Header : HeaderProperty
       });
       var that = this;
-      const  CreateQueueForm = that.structureList.CreateQueueForm.filter(item => item.Visible === true);
+      // CreateQueueData CreateQueueForm
+      const  CreateQueueForm = that.structureList.QueueForm.filter(item => item.Visible === true);
 
       this._CreateQueueDialog.then(
         function (oDialog) {
@@ -330,9 +353,16 @@ sap.ui.define([
           oTable.removeAllColumns();
           CreateQueueForm.forEach(item => {
         
-                var setVisible = true;
+            var setVisible = true;
+            var setPath;
+            if(item.Data === true){
+              setPath = "CreateQueue>/Header/Data/"+ item.Name;
+            }else if(item.Data === false){
+              setPath = "CreateQueue>/Header/"+ item.Name;
+            }
+
                 var oInput  = new sap.m.Input({
-                  value: { path:"CreateQueue>/Header/"+ item.Name } ,
+                  value: { path:setPath } ,
                   name: item.Name,
                 });
   
@@ -344,21 +374,21 @@ sap.ui.define([
                       case "Supplier":
                       case "Customer":
                         oInput = new sap.m.Input({
-                          value: { path:"CreateQueue>/Header/"+ item.Name } ,
+                          value: { path:setPath } ,
                           name: item.Name,
                           showValueHelp : true,
                           valueHelpRequest: that.onValueRequest.bind(that) 
                         });
   
                         setVisible = {
-                          parts: [{path:"CreateQueue>/Header/QueueType"},{value:item.Name}],
+                          parts: [{path:"CreateQueue>/Header/Data/QueueType"},{value:item.Name}],
                           formatter: that.formatVisible.bind(that)
                         }
                       break;
                       case "QueueType":
                         console.log(false)
                         oInput = new sap.m.Input({
-                          value: { path:"CreateQueue>/Header/"+ item.Name },
+                          value: { path:setPath },
                           valueLiveUpdate: true,
                           name: item.Name,
                           showValueHelp : true,
@@ -369,7 +399,7 @@ sap.ui.define([
                       break;
                       default:
                         oInput = new sap.m.Input({
-                          value: { path:"CreateQueue>/Header/"+ item.Name } ,
+                          value: { path:setPath } ,
                           name: item.Name,
                           showValueHelp : true,
                           valueHelpRequest: that.onValueRequest.bind(that) 
@@ -380,14 +410,14 @@ sap.ui.define([
                     switch (item.Field) {
                       case "Date":
                         oInput = new sap.m.DatePicker({
-                          value: { path:"CreateQueue>/Header/"+ item.Name } ,
+                          value: { path:setPath } ,
                           name: item.Name,
                           valueFormat: "yyyy-MM-dd"
                       });
                           break;
                       case "Time":
                         oInput = new sap.m.TimePicker({
-                          value: { path:"CreateQueue>/Header/"+ item.Name,
+                          value: { path:setPath,
                             type: "sap.ui.model.odata.type.Time",
                             constraints:{ displayFormat: 'Time' }
                            } ,
@@ -400,25 +430,32 @@ sap.ui.define([
                       case "LongText":
                         oInput = new sap.m.TextArea({
                           name: item.Name,
-                          value: { path:"CreateQueue>/Header/"+ item.Name } 
+                          value: { path:setPath } 
                           });
                           break;
                       case "Text":
                             oInput = new sap.m.Input({
                               name: item.Name,
-                              value: { path:"CreateQueue>/Header/"+ item.Name } 
+                              value: { path:setPath } 
                               });
                            break;
                       default:
                         oInput = new sap.m.Input({
                             name: item.Name,
-                            value: { path:"CreateQueue>/Header/"+ item.Name } 
+                            value: { path:setPath } 
                           });
                   }
                   break;
                 }
-  
-           
+                if(item.Description !== false){
+                  oInput.bindProperty("description", {
+                    path: "CreateQueue>/Header/" + item.Description
+                });
+                  // oInput.setDescription({path:"CreateQueue>/Header/"+ item.Description}) 
+              
+
+                }
+              
                
   
                 var oFormElement = new sap.ui.layout.form.FormElement({
@@ -426,7 +463,7 @@ sap.ui.define([
                   label: item.Label,
                   fields: [oInput]
                 });
-                
+          
               oFormElement.getLabelControl().setRequired(item.require)
               
   
@@ -435,7 +472,7 @@ sap.ui.define([
           });
           oForm.addFormContainer(oFormContainer);
   
-          const filteredColumnData = that.structureList.CreateQueueTable.filter(item => item.Visible === true);
+          const filteredColumnData = that.structureList.QueueTable.filter(item => item.Visible === true);
   
           filteredColumnData.forEach(item => {
             // Create label
@@ -443,16 +480,26 @@ sap.ui.define([
             // Create input field based on type
             var  oColumn = new sap.ui.table.Column({
               label: item.Label,
-              width:item.width
+              // width:item.width
       
             });
             var setTemplate =  new sap.m.Text({
               value: {
-                path: "CreateQueue>" + item.Name,
+                path: "CreateQueue>Data/" + item.Name,
               },
               // valueLiveUpdate:true
             });
-       
+            var setPath;
+            if(item.Data === true){
+              setPath = "CreateQueue>Data/" + item.Name;
+            }else if(item.Data === false){
+              // if(item.Data === true){
+              //   setPath = "CreateQueue>/Header/Data/"+ item.Name;
+              // }else if(item.Data === false){
+              //   setPath = "CreateQueue>/Header/"+ item.Name;
+              // }
+              setPath = "CreateQueue>" + item.Name;
+            }
             switch (item.Type) {
                 case "Date":
                  
@@ -467,8 +514,9 @@ sap.ui.define([
                   setTemplate = new sap.m.Input({
                     name:item.Name,
                     value: {
-                      path: "CreateQueue>" + item.Name,
+                      path: setPath,
                     },
+                    enabled:item.Edited,
                     valueLiveUpdate:true
                   });
             }
@@ -519,7 +567,7 @@ sap.ui.define([
         if(oElement.getLabelControl().getRequired() === true) {
               switch (getField.getName()) {
                   case "Supplier":
-                    if(Header.QueueType === "1"){
+                    if(Header.Data.QueueType === "1"){
                       if(getField.getValue().length > 0){
                         getField.setValueState("None")
                         checkValidate.push(true)
@@ -535,7 +583,7 @@ sap.ui.define([
                  
                   break;
                   case "Customer":
-                    if(Header.QueueType === "2"){
+                    if(Header.Data.QueueType === "2"){
                       if(getField.getValue().length > 0){
                         getField.setValueState("None")
                         checkValidate.push(true)
@@ -596,7 +644,7 @@ sap.ui.define([
 
         }
       })  
- 
+      console.log(HeaderProperty)
       if(ListItems.length > 0){
         let allTrue = checkValidate.every(value => value === true);
         // true
@@ -604,7 +652,7 @@ sap.ui.define([
           this.CreateQueueView.close();
               var PostDB = this.createOdata("QueueHeaderSet", HeaderProperty);
                   PostDB.then(function (data) {
-                    console.log(data.Queue)
+                    console.log(data)
                     MessageBox.success("หมายเลขคิว " + data.Queue, {
                       title: "สร้างคิวสำเร็จ",
                       actions: ["Copy to Clipboard", sap.m.MessageBox.Action.CLOSE],
@@ -637,39 +685,59 @@ sap.ui.define([
     _onAddItemQueue : function(){
     //  var QueueModel = this.CreateQueueView.getModel("CreateQueue");
      var QueueList = this.QueueModel.getProperty("/CreateQueueList");
-    const filteredArray = this.structureList.CreateQueueTable;
+    //  const filteredArray = this.structureList.CreateQueueTable;
 
     // .filter((obj) => obj.Visible === true)
   
-     
-
-     const CreateValues = filteredArray.reduce((acc, item) => {
-      let defaultValue;
-      switch (item.Type) {
-        case "String":
-          defaultValue = "";
-          break;
-        case "Decimal":
-          defaultValue = 0;
-          break;
-        case "Date":
-          defaultValue = "0000-00-00"; // or use new Date() if you need a default date
-
-          break;
-        case "Time":
-          defaultValue = {
-            ms:null,
-            __edmType: "Edm.Time"
-          }; // or use new Date() if you need a default date
-          break;
-        default:
-          defaultValue = "";
+    const getDefaultValue = (type) => {
+      switch (type) {
+          case "String": return "";
+          case "Decimal": return "0";
+          case "Boolean": return false;
+          case "Time": return {ms:0,__edmType:"Edm.Time"};
+          default: return null; // Default case for unknown types
       }
-      acc[item.Name] = defaultValue;
+    };
+
+    
+
+    var QueueData   = this.structureList.CreateQueueList.reduce((acc, field) => {
+      acc[field.Name] = getDefaultValue(field.Type);
       return acc;
     }, {});
-      console.log(CreateValues)
-     QueueList.push(CreateValues);
+    var  QueueHeader  = this.structureList.QueueItem.reduce((acc, field) => {
+      acc[field.Name] = getDefaultValue(field.Type);
+      return acc;
+    }, {});
+
+    QueueHeader["Data"] = QueueData;
+    //  const CreateValues = filteredArray.reduce((acc, item) => {
+    //   let defaultValue;
+    //   switch (item.Type) {
+    //     case "String":
+    //       defaultValue = "";
+    //       break;
+    //     case "Decimal":
+    //       defaultValue = 0;
+    //       break;
+    //     case "Date":
+    //       defaultValue = "0000-00-00"; // or use new Date() if you need a default date
+    //       break;
+    //     case "Time":
+    //       defaultValue = {
+    //         ms:null,
+    //         __edmType: "Edm.Time"
+    //       }; // or use new Date() if you need a default date
+    //       break;
+    //     default:
+    //       defaultValue = "";
+    //   }
+    //   acc[item.Name] = defaultValue;
+    //   return acc;
+    // }, {});
+      console.log(QueueHeader)
+      // CreateValues["PurDoc"] = "0000000000";
+     QueueList.push(QueueHeader);
      this.QueueModel.refresh(true)
 
  
@@ -743,103 +811,87 @@ sap.ui.define([
           
           var oControl;
 
-          if (field.FilterConfig.FilterType === "Input") {
-          //    oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
-          //     key: field.Name,
-          //     visibleInAdvancedArea: true,
-          //     customControl: new sap.m.MultiComboBox({
-          //         id: field.Name,
-          //         name:field.Name,
-          //         label:field.Label
-          //         // showSelectAll: true
-          //     })
-          // });
+          switch (field.FilterConfig.FilterType) {
+            case "Input":
+                // Handle Input case if needed
+                break;
 
-              // oControl = new sap.m.Input({
-              //     id: field.Name + "_Input",
-              //     name:field.Name,
-              //     placeholder: "Enter " + field.Label
-              // });
-          
-          } else if (field.FilterConfig.FilterType === "ComboBox") {
-      
-           if(field.FilterConfig.customControl === true ){
-            oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
-              key: field.Name,
-              visibleInAdvancedArea: true,
-              label:field.Label,
-              name:field.Name,
-              customControl:  new sap.m.MultiComboBox({
-                id: field.Name + "_ComboBox",
-                name:field.Name,
-                
-                // showSelectAll: true
-              })  
-           });
-           }else{
-            oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
-              key: field.Name,
-              visibleInAdvancedArea: true,
-              // label:field.Label,
-              // name:field.Name,
         
-           });
+            case "ComboBox":
+                if (field.FilterConfig.customControl === false) {
+                  oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
+                    key: field.Name,
+                    visibleInAdvancedArea: true,
+                    name: field.Name
+                  });
+               
+                } else if(field.FilterConfig.customControl === true) {
+                  oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
+                    key: field.Name,
+                    visibleInAdvancedArea: true,
+                    label: field.Label,
+                    name: field.Name,
+                    customControl: new sap.m.MultiComboBox({
+                        id: field.Name + "_ComboBox",
+                        name: field.Name
+                        // showSelectAll: true
+                    })
+                  });
+                }
+                break;
+            case "Time":
 
-           }
-
-              // oControl = 
-              // new sap.m.ComboBox({
-              //     id: field.Name + "_ComboBox",
-              //     name:field.Name,
-             
-              // });
-          } else if (field.FilterConfig.FilterType === "Select") {
-            
-              // oControl = new sap.m.Select({
-              //     id: field.Name + "_Select",
-              //     name:field.Name,
-              // });
-          } else if (field.FilterConfig.FilterType === "Date") {
-            oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
-              key: field.Name,
-              visibleInAdvancedArea: true,
-              label:field.Label,
-              name:field.Name,
-              customControl: new sap.m.DynamicDateRange({
-                  id: field.Name + "_DynamicDate",
-                  name:field.Name,
-                  // Label:field.Label,
-                  value:{operator: "DATE",values: [new Date("2024","05","14")]},
-                  standardOptions:["DATE","TODAY","YESTERDAY","TOMORROW","DATERANGE","THISWEEK","LASTWEEK","NEXTWEEK","THISMONTH","LASTMONTH","NEXTMONTH","THISYEAR","LASTYEAR","NEXTYEAR"],
-                  change: that.onSelectionDateChange.bind(that),
-                  // showSelectAll: true
-              })
-          });
-          // 20240614
-            // oControl = new sap.m.DynamicDateRange({
-            //     id: field.Name + "_DynamicDate",
-            //     required:true,
-            //     name:field.Name,
-            //     standardOptions:["DATE","TODAY","YESTERDAY","TOMORROW","DATERANGE","THISWEEK","LASTWEEK","NEXTWEEK","THISMONTH","LASTMONTH","NEXTMONTH","THISYEAR","LASTYEAR","NEXTYEAR"],
-            //     change: that.onSelectionChange.bind(that)
-            
-            // });
-            if(field.Name === "QueueDate"){
-              // console.log(oControl)
-            }
-
+              oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
+                key: field.Name,
+                visibleInAdvancedArea: true,
+                label: field.Label,
+                name: field.Name,
+                customControl: new sap.m.TimePicker({
+                    id: field.Name + "_DynamicDate",
+                    name: field.Name,
+                })
+              });
+                  // Handle Input case if needed
+               break;
+            case "Select":
+                // Handle Select case if needed
+                break;
+        
+            case "Date":
+                oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
+                    key: field.Name,
+                    visibleInAdvancedArea: true,
+                    label: field.Label,
+                    name: field.Name,
+                    customControl: new sap.m.DynamicDateRange({
+                        id: field.Name + "_DynamicDate",
+                        name: field.Name,
+                        // value: { operator: "DATE", values: [new Date("2024", "05", "14")] },
+                        standardOptions: [
+                            "DATE", "TODAY", "YESTERDAY", "TOMORROW", "DATERANGE",
+                            "THISWEEK", "LASTWEEK", "NEXTWEEK", "THISMONTH",
+                            "LASTMONTH", "NEXTMONTH", "THISYEAR", "LASTYEAR", "NEXTYEAR"
+                        ],
+                        change: that.onSelectionDateChange.bind(that)
+                        // showSelectAll: true
+                    })
+                });
+        
+                // if (field.Name === "QueueDate") {
+                // }
+                break;
+        
+            default:
+              oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
+                key: field.Name,
+                visibleInAdvancedArea: true,
+                name: field.Name
+              });
+                break;
         }
         if(oControl){
           aControlConfigurations.push(oControl)
-        //   var oFilterItem = new sap.ui.comp.filterbar.FilterGroupItem({
-        //     groupName:  "MainGoup", // Group name, change if needed
-        //     name: field.Name,
-        //     label: field.Label,
-        //     visibleInFilterBar:field.FilterConfig.visibleInFilterBar,
-        //     control: oControl
-        // });
 
-        // that.oFilterBar.addFilterGroupItem(oFilterItem);
         }
 
         }
@@ -893,33 +945,52 @@ sap.ui.define([
           importance: value.TableConfig.Importance,
           hAlign: value.TableConfig.hAlign,
         });
-  
-        column.push(setColumn);
-        if(value.TableConfig.RowType === "Text"){
-           setRow = new Text({
-            text: {
-              path: "List>" + value.Name,
-            },
-          });
-        }else if(value.TableConfig.RowType ===  "Date"){
-          setRow = new Text({
-            text: {
-              path: "List>" + value.Name,
-              type: "sap.ui.model.odata.type.Date",
-              constraints:{ displayFormat: 'Date' }
-            },
-          });
-
-        }else if(value.TableConfig.RowType === "Time"){
-          setRow = new Text({
-            text: {
-              path: "List>" + value.Name,
-              type: "sap.ui.model.odata.type.Time",
-              constraints:{ displayFormat: 'Time' }
-            },
-          });
-
+        var setPath ;
+        if(value.TableConfig.Data === true){
+          setPath = "List>Data/" + value.Name;
+        
+        }else if(value.TableConfig.Data === false){
+          setPath = "List>" + value.Name;
+          
         }
+        
+        switch (value.TableConfig.RowType) {
+          case "Text":
+            setRow = new Text({
+              text: {
+                path: setPath,
+              },
+            });
+            break;
+        
+          case "Date":
+            setRow = new Text({
+              text: {
+                path: setPath,
+                type: "sap.ui.model.odata.type.Date",
+                constraints: { displayFormat: "Date" },
+              },
+            });
+            break;
+        
+          case "Time":
+            setRow = new Text({
+              text: {
+                path: setPath,
+                type: "sap.ui.model.odata.type.Time",
+                constraints: { displayFormat: "Time" },
+              },
+            });
+            break;
+        
+          default:
+            setRow = new Text({
+              text: {
+                path: setPath,
+              },
+            });
+        }
+        column.push(setColumn);
         row.push(setRow);
       });
       if (sType === "Column") {
@@ -943,8 +1014,24 @@ sap.ui.define([
 
     onSearch: function () {
       var aTableFilters = this.oFilterBar.getFilterGroupItems().reduce(function (aResult, oFilterGroupItem) {
-        var oControl = oFilterGroupItem.getControl(),aFilters = "";
+        var oControl = oFilterGroupItem.getControl(),aFilters;
         console.log(oControl)
+        console.log(oControl.getName())
+        if(oControl._getFieldViewMetadata && oControl._getFieldViewMetadata()){
+          if (oControl.getTokens && oControl.getTokens()) {
+            oControl.getTokens().forEach(function (object) {
+              
+              aFilters = new Filter({
+                path: oFilterGroupItem.getName(),
+                operator: FilterOperator.EQ,
+                value1: object.getText(),
+              });
+              aResult.push(aFilters);
+            });
+          }
+          
+          
+        }
         if(oControl.getName() === "QueueDate"){
           console.log(oControl.getValue())
 
@@ -977,14 +1064,18 @@ sap.ui.define([
        
 
           aResult.push(aFilters)
+        }else{
+          
         }
       
 
         return aResult;
       }, []);
       if(aTableFilters){
-        console.log(aTableFilters)
-        this.refreshModel(aTableFilters);
+        let filteredArray = aTableFilters.filter(item => item != null);
+        console.log(filteredArray)
+
+        this.refreshModel(filteredArray);
 
         // var getOdata =   this.fetchOdata("QueueHeaderSet",false,[]);
         // getOdata.then(function (data) { 

@@ -8,7 +8,8 @@ sap.ui.define([
     "zobre/utill/functionHelp",
     "sap/ui/model/Filter",
     "sap/m/MessageBox",
-], (Controller, History, fioriLibrary,SessionStorageHelper,JSONModel,FilterOperator,functionHelp,Filter,MessageBox) => {
+    "zobre/custom/customVariant",
+], (Controller, History, fioriLibrary,SessionStorageHelper,JSONModel,FilterOperator,functionHelp,Filter,MessageBox,customVariant) => {
     "use strict";
     var sResponsivePaddingClasses = "sapUiResponsivePadding--header sapUiResponsivePadding--content sapUiResponsivePadding--footer";
     return Controller.extend("zobre.controller.Detail", {
@@ -42,22 +43,86 @@ sap.ui.define([
         },
         
       onBeforeRouteMatched: function (oEvent) {
-     
+        // O111125000021
+        //I111125000010
+        //I111125000012
       },
-      onRouteMatched: function (oEvent) {
+      onRouteMatched:async function (oEvent) {
         this.oFCL = this.getView().getParent().getParent();
         this.oButtons = this.getView().getModel("buttons");
         this.ViewModel = this.getView().getModel("Detail");
       
-        var dataModel = this.getOwnerComponent().getModel("CreateQList");
+
+        // var urlParameter = {
+        //   LinkedSAPObjectKey: getProductCode,
+        //   BusinessObjectTypeName: 'MARA',
+        //   HarmonizedDocumentType: '',
+        //   SAPObjectType: '',
+        //   SAPObjectNodeType: ''
+        // };
+        // var that = this;
+        // this._AttachModel = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
+        // var  getAttach = await new Promise((resolve, reject) => {
+        //   that._AttachModel.callFunction("/GetAllOriginals", {
+        //     method: "GET",
+        //     urlParameters: urlParameter,
+        //     success: async function (oData, response) {
+        //       console.log(oData)
+        //       resolve(oData.results);
+        //     },
+        //     error: function (req, status, oError) {
+        //       console.error(oError)
+        //       reject([]);
+        //     }
+        //   });
+        // });
+       
+
+
+
         
         this.refreshView();
 
 
 
       },
+      onAfterRendering: function () {
+        this.variantTable = this.getView().byId("VariantDetail");
+        let setVariant =     {
+          id: "customVariantTable",
+          persistencyKey: "VariantKey",
+          expandID: "VariantDetail",
+          variantEml: this.variantTable
+        }
+        var oPersInfo = new sap.ui.comp.smartvariants.PersonalizableInfo({
+          keyName: "persistencyKey",
+          type: "table",
+        });
+        var that = this;
+        let Variant = new customVariant(that.createId(setVariant.id), {
+          persistencyKey: setVariant.persistencyKey,
+        });
+        oPersInfo.setControl(Variant);
+        // if (obj.id === "customVariantGI") {
+
+        setVariant.variantEml.addPersonalizableControl(oPersInfo);
+        setVariant.variantEml.initialise(
+          function () {
+            setVariant.variantEml.currentVariantSetModified(false);
+          }.bind(that),
+          Variant
+        );
+
+        Variant.registerFetchData(
+          that.onVariantFetchData.bind(that, setVariant.expandID)
+        );
+
+        Variant.registerApplyData(that.onVariantApplyData.bind(that));
+
+      },
       refreshView:function(){
         var oStoredUser = SessionStorageHelper.getItem("DetialObject");
+        console.log(oStoredUser)
         this.ViewModel.setProperty("/Detail", oStoredUser);
         this.ViewModel.setProperty("/EditData", {...oStoredUser});
 
@@ -90,51 +155,87 @@ sap.ui.define([
       },
       bidingForm:function(sType){
         this.headerForm.removeAllContent();
-        let QeueuType = this.ViewModel.getProperty("/Detail/QueueType");
+        let QeueuType = this.ViewModel.getProperty("/Detail/Data/QueueType");
         var filteredColumnData = this.structureList.DetailHeader;
         var that = this;
-
+        console.log(QeueuType)
         if(QeueuType === "1"){
           filteredColumnData = filteredColumnData.map(item => 
-            item.Name === "Supplier" ? { ...item, Visible: false } : item
+            item.Name === "Customer" ? { ...item, Visible: false } : item
           );
-        
+          
         }else if(QeueuType === "2"){
           filteredColumnData = filteredColumnData.map(item => 
-            item.Name === "Customer" ? { ...item, Visible: false } : item
+            item.Name === "Supplier" ? { ...item, Visible: false } : item
           );
 
         }
         let getColumnData = filteredColumnData.filter(item => item.Visible === true);
-
+        console.log(getColumnData)
         getColumnData.forEach(function (oItem) {
-          var oControl;
-          var oView;
-          var oEdit;
+          var oControl,oView,oEdit,setPath,setPathEdit,setDes = "";
           var oLabel = new sap.m.Label({ text: oItem.Label, design: "Bold" });
+
+          if(oItem.Data === true){
+            setPath = "Detail>/Detail/Data/"+ oItem.Path;
+            setPathEdit = "Detail>/EditData/Data/"+ oItem.Path ;
+          }else if(oItem.Data === false){
+            setPath = "Detail>/Detail/"+ oItem.Path;
+            setPathEdit = "Detail>/EditData/"+ oItem.Path ;
+          }
+
+          if(oItem.Description !== false){
+            if(sType === "View"){
+              setDes = {path: "Detail>/Detail/" + oItem.Description}
+
+            }else if(sType === "Edit"){
+              setDes = {path: "Detail>/EditData/" + oItem.Description}
+
+            }
+          }
+          console.log(setDes)
           switch (oItem.Type) {
             case "String":
-              oView = new sap.m.Text({ text: { path:"Detail>/Detail/"+ oItem.Path } });
+              console.log(oItem.Path)
+              oView = new sap.m.Text({ 
+                text: {
+                  parts: [
+                      { path: setPath },
+                      { path: "Detail>/Detail/" + oItem.Description }
+                  ],
+                  formatter: function(value1, value2) {
+                    if(value2){
+                      return value1 + " (" + value2+")"; // Concatenate values with a space
+
+                    }else{
+                      return value1 ;
+                    }
+                  }
+              }
+                // text:  { path:setPath }, 
+              });
               oEdit = new sap.m.Input({ 
                 name:oItem.Path,
-                value: { path:"Detail>/EditData/"+ oItem.Path } });
+                value: { path:setPathEdit } ,
+                description:setDes
+              });
                 break;
             case "Date":
               oView = new sap.m.Text({
                     text: { 
-                        path:"Detail>/Detail/"+ oItem.Path , 
+                        path:setPath, 
                         type: "sap.ui.model.odata.type.Date", 
                         constraints: { displayFormat: "Date" } 
                     }
                 });
                 oEdit = new sap.m.DatePicker({ 
                   name:oItem.Path,
-                  value: { path:"Detail>/EditData/"+ oItem.Path } ,valueFormat:"yyyy-MM-dd"});
+                  value: { path:setPathEdit } ,valueFormat:"yyyy-MM-dd"});
                 break;
             case "Time":
               oView = new sap.m.Text({
                     text: { 
-                      path: "Detail>/Detail/" + oItem.Path,
+                      path: setPath,
                       type: "sap.ui.model.odata.type.Time",
                       constraints:{ displayFormat: 'Time' }
                    
@@ -144,7 +245,7 @@ sap.ui.define([
                 });
                 oEdit = new sap.m.TimePicker({ 
                     name:oItem.Path,
-                    value:{ path:"Detail>/EditData/"+ oItem.Path ,
+                    value:{ path:setPathEdit,
                     type: "sap.ui.model.odata.type.Time"},
                     valueFormat: "HH:mm:ss",
                     displayFormat: "HH:mm:ss",
@@ -152,19 +253,27 @@ sap.ui.define([
                 });
                 break;
             default:
-              oView = new sap.m.Text({ text: { path:"Detail>/Detail/"+ oItem.Path } }); // Default case
-               oEdit = new sap.m.Input({ value: { path:"Detail>/EditData/"+ oItem.Path }
+              oView = new sap.m.Text({ text: { path:setPath } }); // Default case
+               oEdit = new sap.m.Input({ value: { path:setPathEdit }
                 ,name:oItem.Path });
               }
           if(sType === "View"){
             oControl = oView;
           }else if(sType === "Edit"){
-            if(oItem.valueHelp === true){
+            if(oItem.ValueHelp === true){
               oEdit.setShowValueHelp(true);
               oEdit.attachValueHelpRequest(that.onValueRequest.bind(that));
             }
+         
             oControl = oEdit;
           }
+
+          // if(oItem.Description !== false){
+          //   console.log(oControl)
+          // //   oControl.bindProperty("description", {
+          // //     path: "Detail>/Detail/" + oItem.Description
+          // // });          
+          // }
 
           that.headerForm.addContent(oLabel);
           that.headerForm.addContent(oControl);
@@ -172,22 +281,27 @@ sap.ui.define([
   
         
       },
-      bidingTable: function(sType){
+      bidingTable: function(sType,sCol){
         var that = this;
         that.oTable.removeAllColumns();
-        const filteredColumnData = that.structureList.CreateQueueTable.filter(item => item.Visible === true);
+        const filteredColumnData =  that.structureList.QueueTable.filter(item => item.Visible === true);
         filteredColumnData.forEach(item => {
-          var setTemplate,viewTemplate,editTemplate;
+          var setTemplate,viewTemplate,editTemplate,setPath,setPathEdit;
 
           var  oColumn = new sap.ui.table.Column({
+            name:item.Name,
             label: item.Label,
-            width:item.width
+            visible: item.Visible,
+            sortProperty: item.Name,
+            filterProperty: item.Name,
+            // width:item.width
           });
-          // var setTemplate =  new sap.m.Text({
-          //   text: {
-          //     path: "Detail>" + item.Name,
-          //   },
-          // });
+          if(item.Data === true){
+            setPath =  "Detail>Data/" + item.Name;
+          }else if(item.Data === false){
+            setPath =  "Detail>" + item.Name;
+          }
+
           switch (item.Type) {
               case "Date":
                
@@ -201,16 +315,17 @@ sap.ui.define([
               default:
                 viewTemplate = new sap.m.Text({
                   text: {
-                    path: "Detail>" + item.Name,
+                    path: setPath,
                   },
                   name:item.Name,
                 });
 
                 editTemplate = new sap.m.Input({
                   value: {
-                    path: "Detail>" + item.Name,
+                    path: setPath,
                   },
                   name:item.Name,
+                  enabled:item.Edited,
                 });
                
           }
@@ -239,6 +354,7 @@ sap.ui.define([
             "rows",
             {
               path: "Detail>/ItemList",
+              parameters: { arrayNames: ["Queue"] },
             },
             true
           );
@@ -247,6 +363,7 @@ sap.ui.define([
             "rows",
             {
               path: "Detail>/EditList",
+              parameters: { arrayNames: ["Queue"] },
             },
             true
           );
@@ -294,12 +411,17 @@ sap.ui.define([
                 await functionHelp.ValueHelpShow(getValueStru.title, getValueStru.vPath_f4, getValueStru.aCol, oModel, oFilters).then(async function (oData) {
                     // console.log(oData);
                     for (const data_f4 of oData) {
-                      console.log(oData)
+                      console.log(data_f4)
                         switch (sName) {
                           case "BaseUnit":
                             oEvent.getSource().setValue(data_f4.UoM);
                             break;
                            case "CompanyCode":
+                            console.log(that.ViewModel.getProperty("/EditData/CompanyName"))
+                            // that.ViewModel.setProperty("/Detail", oStoredUser);
+                            that.ViewModel.setProperty("/EditData/CompanyName", data_f4.CompanyName);
+
+                            // setPathEdit = "Detail>/EditData/"+ oItem.Path ;
                             oEvent.getSource().setValue(data_f4.CompanyCode);
                             break;
                             case "Shipcond":
@@ -309,15 +431,21 @@ sap.ui.define([
                               oEvent.getSource().setValue(data_f4.Plant);
                              break;
                             case "Supplier":
+                              that.ViewModel.setProperty("/EditData/SupplierName", data_f4.Name);
                               oEvent.getSource().setValue(data_f4.Supplier);
                               break;
                             case "Customer":
+                              that.ViewModel.setProperty("/EditData/CustomerName", data_f4.Name);
                               oEvent.getSource().setValue(data_f4.Customer);
                               break;
                             case "QueueType":
                               oEvent.getSource().setValue(data_f4.QueueType);
                               break;
                             case "Material":
+                              if(path){
+                                that.ViewModel.setProperty(path+"/MaterialDes",data_f4.Description)
+   
+                               }
                                 oEvent.getSource().setValue(data_f4.Material);
                               break;
   
@@ -376,13 +504,10 @@ sap.ui.define([
            case "Save":
             let getHeader = {...this.ViewModel.getProperty("/EditData")};
             let getList =  JSON.parse(JSON.stringify(this.ViewModel.getProperty("/EditList")));
+            console.log(getList)
             getHeader["NavItem"] = getList
             console.log(getHeader)
-            // var HeaderStruc = this.structureList.CreateQueueForm;
-            // var ItemsStruc = this.structureList.CreateQueueTable;
-            
-            // let getMapValue = functionHelp.mapValue(this.oTable,this.headerForm);
-            // console.log(getMapValue)
+
             if(getHeader){
               MessageBox.confirm("คุณแน่ใจที่จะแก้ไขรายการนี้ ?", {
                 title: "Confirm",
@@ -499,13 +624,325 @@ sap.ui.define([
           });
         });
       },
-      // onSearch: function () {
-      //   console.log(true)
-      //   this.oRouter.navTo("RouteDetail", {
-      //     layout: fioriLibrary.LayoutType.TwoColumnsMidExpanded,
-      //     PO: passPO,
-      //   });
-      // }
+
+      onUploadCompleted: async function (oEvent) {
+        this.oItemToUpdate = null;
+        var oStatus = oEvent.getParameter("status")
+        // this.byId("versionButton").setEnabled(false);
+        var oUploadSet = this.byId("UploadSet");
+        var oItem = oEvent.getParameter("item");
+        if (oStatus && oStatus !== 201) {
+          oItem.setUploadState("Error");
+          oItem.removeAllStatuses();
+        } else {
+  
+          // oUploadSet.removeAllIncompleteItems();
+          oUploadSet.removeIncompleteItem(oItem);
+          oUploadSet.removeAllItems();
+          await this.get_attacfile();
+  
+          oUploadSet.getBinding("items").refresh();
+          MessageToast.show("Upload File Successfully.");
+        }
+  
+  
+      },
+      onBeforeUploadStarts: function (oEvent) {
+
+        var oHeaderItem = oEvent.getParameter("item"),
+          slugVal = encodeURIComponent(oHeaderItem.getFileName()),
+          MediaType = oHeaderItem.getMediaType(),
+          ZOBJ = "OB01";
+        oHeaderItem.removeAllStatuses();
+  
+        oHeaderItem.addHeaderField(new sap.ui.core.Item({
+          key: "slug",
+          text: slugVal
+        }));
+  
+        oHeaderItem.addHeaderField(new sap.ui.core.Item({
+          key: "content-type",
+          text: MediaType
+        }));
+  
+        // oHeaderItem.addHeaderField(new sap.ui.core.Item({
+        // 	key: "Content",
+        // 	text: oHeaderItem.getFileObject()
+        // }));
+  
+  
+        oHeaderItem.addHeaderField(new sap.ui.core.Item({
+          key: "BusinessObjectTypeName",
+          text: ZOBJ
+        }));
+        oHeaderItem.addHeaderField(new sap.ui.core.Item({
+          key: "LinkedSAPObjectKey",
+          text: this.Queue
+        }));
+  
+  
+        var token = this.getOwnerComponent().getModel().getSecurityToken();
+  
+        // console.log(token);
+  
+        oHeaderItem.addHeaderField(new sap.ui.core.Item({
+          key: "x-csrf-token",
+          text: token
+        }));
+  
+  
+      },
+      onRenamedfile: async function (oEvent) {
+        // var oStatus = oEvent.getParameter("status")
+        // this.byId("versionButton").setEnabled(false);
+        // var oUploadSet = this.byId("UploadSet");
+        var oItem = oEvent.getParameter("item"),
+          slugVal = encodeURIComponent(oItem.getFileName()),
+          MediaType = oItem.getMediaType(),
+          Path = oItem.getBindingContext("md_att").getPath();
+        var oData_Att = this.getView().getModel("md_att").getProperty(Path);
+        // debugger
+        var oModel_att = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
+        // if (oStatus && oStatus !== 201) {
+        // 	MessageToast.show("Rename File Error.");
+        // } else {
+        var urlParameter = {
+          DocumentInfoRecordDocNumber: oData_Att.DocumentInfoRecordDocNumber,
+          DocumentInfoRecordDocType: oData_Att.DocumentInfoRecordDocType,
+          DocumentInfoRecordDocVersion: oData_Att.DocumentInfoRecordDocVersion,
+          DocumentInfoRecordDocPart: oData_Att.DocumentInfoRecordDocPart,
+          LogicalDocument: oData_Att.LogicalDocument,
+          ArchiveDocumentID: oData_Att.ArchiveDocumentID,
+          BusinessObjectTypeName: oData_Att.BusinessObjectTypeName,
+          LinkedSAPObjectKey: oData_Att.LinkedSAPObjectKey,
+          SemanticObject: oData_Att.SemanticObject,
+          FileName: slugVal
+        };
+        await this.oData_att(oModel_att, "POST", "/RenameAttachment", urlParameter).then(async function (oData) {
+          // console.log("Rename ATT", oData);
+          MessageToast.show("Rename File Successfully.");
+        }).catch(function (oError) {
+          // Handle error
+          // console.log("oError", oError);
+          MessageToast.show("Rename File Error.");
+        });
+  
+        // }
+      },
+
+      onOpenfile: async function (oEvent) {
+        var oHeaderItem = oEvent.getParameter("item"),
+          slugVal = oHeaderItem.getFileName(),
+          MediaType = oHeaderItem.getMediaType(),
+          Path = oHeaderItem.getBindingContext("md_att").getPath();
+        var oData_Att = this.getView().getModel("md_att").getProperty(Path);
+  
+        var opdfViewer = new sap.m.PDFViewer();
+        this.getView().addDependent(opdfViewer);
+        var sServiceURL = this.getView().getModel().sServiceUrl;
+        var url = window.location.href.split('#')[0];
+        opdfViewer.setSource(oData_Att.url);
+        opdfViewer.setTitle("My PDF");
+        opdfViewer.open();
+        // debugger
+        // sap.m.URLHelper.redirect(oData_Att.url, true);
+      },
+  
+      onRemoveAtt: async function (oEvent) {
+        // oEvent.preventDefault();
+  
+        var oUploadSet = this.getView().byId("UploadSet");
+        var tap_att = this.getView().byId("obj_tab_attac");
+        var oHeaderItem = oEvent.getParameter("item"),
+          slugVal = oHeaderItem.getFileName(),
+          MediaType = oHeaderItem.getMediaType(),
+          Path = oHeaderItem.getBindingContext("md_att").getPath();
+        var oData_Att = this.getView().getModel("md_att").getProperty(Path);
+        var that = this;
+        var oModel_att = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
+  
+        var eNtity = "/AttachmentContentSet(DocumentInfoRecordDocType='" + oData_Att.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + oData_Att.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocPart='" + oData_Att.DocumentInfoRecordDocPart + "',DocumentInfoRecordDocVersion='" + oData_Att.DocumentInfoRecordDocVersion + "',LogicalDocument='" + oData_Att.LogicalDocument + "',ArchiveDocumentID='" + oData_Att.ArchiveDocumentID + "',LinkedSAPObjectKey='" + oData_Att.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + oData_Att.BusinessObjectTypeName + "')";
+        // var eNtity = "/AttachmentContentSet(DocumentInfoRecordDocType='',DocumentInfoRecordDocNumber='',DocumentInfoRecordDocPart='',DocumentInfoRecordDocVersion='',LogicalDocument='"+ oData_Att.LogicalDocument +"',ArchiveDocumentID='"+ oData_Att.ArchiveDocumentID +"',LinkedSAPObjectKey='"+ oData_Att.LinkedSAPObjectKey +"',BusinessObjectTypeName='"+ oData_Att.BusinessObjectTypeName +"')";
+        // your code here
+        Swal.fire({
+          title: 'Are you sure?',
+          text: "You want to Delete File?",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#3085d6',
+          cancelButtonColor: '#d33',
+          confirmButtonText: 'Yes',
+          allowOutsideClick: false
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            // var oHeaderItem = oEvent.getParameter("item");
+  
+            tap_att.setBusy(true);
+            await that.deleteData(oModel_att, eNtity).then(async function (oData) {
+              // console.log("Data", oData);
+              oUploadSet.removeItem(oHeaderItem);
+              oHeaderItem ? oHeaderItem.destroy() : null;
+              tap_att.setBusy(false);
+              MessageToast.show("Delete File Successfully.");
+  
+            }).catch(function (oError) {
+              console.log("oError", oError);
+              tap_att.setBusy(false);
+              MessageToast.show("Delete File Error.");
+            });
+  
+          }
+        });
+  
+        // return false;
+      },
+      _registerForP13n: function (sCol) {
+
+        this._initialData = sCol;
+      },
+      _setInitialData: function () {
+        var oView = this.getView();
+        var oSelectionPanel = oView.byId("columnsPanel");
+        var oSortPanel = oView.byId("sortPanel");
+        var oGroupPanel = oView.byId("groupPanel");
+        this._tempInitaial = { ...this._initialData };
+
+        oSelectionPanel.setP13nData(this._tempInitaial.columns);
+        oSortPanel.setP13nData(this._tempInitaial.sort);
+        oGroupPanel.setP13nData(this._tempInitaial.group);
+        oGroupPanel.setQueryLimit(1);
+      },
+      openPersoDialog: function (oEvt) {
+
+   
+        var findaColumnsData = [];
+        this.oTable.getColumns().forEach((oColumn, index) => {
+          var setColumn = new Object();
+          console.log(oColumn)
+          setColumn.label = oColumn.getLabel().getText();
+          setColumn.visible = oColumn.getVisible();
+          setColumn.sorted = oColumn.getSorted();
+          setColumn.descending =
+            oColumn.getSortOrder() == "Descending" ? true : false;
+          setColumn.grouped = oColumn.getGrouped();
+          setColumn.valueID = oColumn.getName();
+          setColumn.name = oColumn.getName();
+
+          if (oColumn.getTemplate().getBindingInfo("unit")) {
+            setColumn.unit = true;
+            setColumn.unitPath = oColumn
+              .getTemplate()
+              .getBindingInfo("unit").parts[0];
+          } else {
+            setColumn.unit = false;
+          }
+
+          findaColumnsData.push(setColumn);
+        });
+        console.log(findaColumnsData)
+        var ColumnObject = {
+          columns: findaColumnsData,
+          sort: findaColumnsData,
+          group: findaColumnsData,
+        };
+
+        this._registerForP13n(ColumnObject);
+
+        var oView = this.getView();
+        var oPopup = oView.byId("p13nPopup");
+        if (!this._bIsOpen) {
+          this._setInitialData();
+          this._bIsOpen = true;
+        } else {
+          this._setInitialData();
+        }
+
+        oPopup.open(oEvt.getSource());
+      },
+      getColumn: function(oEvt){
+
+      },
+      onCloseP13n: function (oEvt) {
+        var slectTabBar = this.getView().byId("IconTabBar");
+        var getKey = slectTabBar.getSelectedKey();
+        // var getTable = this._getTable(getKey);
+
+        var sReason = oEvt.getParameter("reason");
+        var oView = this.getView();
+        if (sReason == "Ok") {
+          var oP13nState = {
+            columns: oView.byId("columnsPanel").getP13nData(),
+            sort: oView.byId("sortPanel").getP13nData(),
+            group: oView.byId("groupPanel").getP13nData(),
+          };
+          this.handleVaraintModification();
+          // this.bidingIconTab(getKey, oP13nState);
+        } else {
+        }
+      },
+      onVariantFetchData: function (sTable) {
+        const aColumnsData = [];
+        var getGroup;
+        if (this.oTable.getGroupHeaderProperty() && this.oTable.getUseGroupMode()) {
+          getGroup = getTable.getGroupHeaderProperty();
+        }
+        this.oTable.getColumns().forEach((oColumn, index) => {
+          var setColumn = new Object();
+          setColumn.label = oColumn.getLabel().getText();
+          setColumn.visible = oColumn.getVisible();
+          setColumn.valueID = oColumn.getName();
+          setColumn.name = oColumn.getName();
+          setColumn.descending = oColumn.getSortOrder() == "Descending" ? true : false;
+
+          if (getGroup && getGroup === oColumn.getName()) {
+            setColumn.grouped = true;
+          } else {
+            setColumn.grouped = false;
+          }
+
+
+          if (oColumn.getTemplate().getBindingInfo("unit")) {
+
+            setColumn.unit = true;
+            setColumn.unitPath = oColumn
+              .getTemplate()
+              .getBindingInfo("unit").parts[0];
+          } else {
+            setColumn.unit = false;
+          }
+          aColumnsData.push(setColumn);
+        });
+
+        return {
+          ColumnsVal: {
+            columns: aColumnsData,
+            sort: aColumnsData,
+            group: aColumnsData,
+          },
+        };
+      },
+
+      onVariantApplyData: function (oData) {
+
+        const aColumns = oData.ColumnsVal;
+
+        // if (aColumns.columns.length == 0) {
+        //   this.bidingIconTab("All", "Init");
+        // } else {
+        //   this.bidingIconTab(getSelectTab, aColumns);
+        // }
+      },
+      handleColumnMove: function (oEvent) {
+        this.handleVaraintModification();
+      },
+      handleVaraintModification: function () {
+        // var slectTabBar = this.getView().byId("IconTabBar");
+        // var getKey = slectTabBar.getSelectedKey();
+        this.variantTable = this.getView().byId("VariantDetail"); 
+        // var getVariant = this._getVariant(getKey);
+
+        this.variantTable.currentVariantSetModified(true);
+      },
 
     
    

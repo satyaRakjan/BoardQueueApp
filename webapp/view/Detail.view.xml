@@ -2,7 +2,7 @@
 	xmlns:mvc="sap.ui.core.mvc" displayBlock="true" xmlns:layout="sap.ui.layout"
 	xmlns:p13n="sap.m.p13n" xmlns:core="sap.ui.core" xmlns:ui="sap.ui.table"
 	xmlns:smartVariantManagement="sap.ui.comp.smartvariants" xmlns:table="sap.ui.table"
-	xmlns="sap.m" 	xmlns:form="sap.ui.layout.form">
+	xmlns="sap.m" 	xmlns:upload="sap.m.upload" 	xmlns:form="sap.ui.layout.form">
 	<f:DynamicPage id="Detail" showFooter="false" preserveHeaderStateOnScroll="true"
 		fitContent="true">
 		<f:title>
@@ -160,41 +160,96 @@
 						text="ITEM"
 						key="Item">
 	
-					<ui:Table id="detailTable"
+					<ui:TreeTable id="detailTable"
 						selectionMode="MultiToggle"
-						paste="onPaste"
+						enableColumnFreeze="true" rowMode="Auto"
+						columnMove="handleColumnMove"
 						ariaLabelledBy="title">
 						<ui:extension>
 							<OverflowToolbar id="detailTabletoolbar" style="Clear">
 							    <!-- <Title id="titleItem" text="Persons"/> -->
 								<!-- <ToolbarSeparator id="_IDGenToolbarSeparator1"/> -->
-								<smartVariantManagement:SmartVariantManagement id="p13nVm" for="persoTable"/>
+								<smartVariantManagement:SmartVariantManagement id="VariantDetail" for="persoTable" persistencyKey="VariantKey"/>
 								<ToolbarSpacer id="_IDGenToolbarSpacer2"/>
 								<Button id="ItemBen" icon="sap-icon://action-settings" press="openPersoDialog"/>
 							</OverflowToolbar>
 						</ui:extension>
-					</ui:Table>
+					</ui:TreeTable>
 					
 					</IconTabFilter>
 					<IconTabFilter id="_IDGenIconTabFilter1"
 						text="ATTACHMENT"
 						key="Attach">
-						<!-- <table:TreeTable id="TableGR" rowSelectionChange="_onItemSelect"
-							enableColumnFreeze="true" rowMode="Auto"
-							columnMove="handleColumnMove"
-							rowActionCount="{parts:[{path: 'Detail>/Detail/OrderStatus'},{value:'false'}],formatter:'.formatrowAction'}">
-							<table:extension>
-								<OverflowToolbar id="_IDGenOverflowToolbar1">
-									<smartVariantManagement:SmartVariantManagement
-										id="VariantGR"
-										persistencyKey="VariantGRKey" />
-									<ToolbarSpacer id="_IDGenToolbarSpacer3" />
-									
-									<Button id="_IDGenButton3" icon="sap-icon://action-settings"
-										press="openPersoDialog" />
-								</OverflowToolbar>
-							</table:extension>
-						</table:TreeTable> -->
+							<upload:UploadSet
+								id="UploadSet"
+								instantUpload="true"
+								showIcons="true"
+								uploadEnabled="true"
+								terminationEnabled="false"
+								fileTypes="jpeg,jpg,png,docx,xlsx,txt,pdf,mp4"
+								uploadUrl="/sap/opu/odata/SAP/API_CV_ATTACHMENT_SRV/AttachmentContentSet"
+								uploadCompleted="onUploadCompleted"
+								beforeUploadStarts="onBeforeUploadStarts"
+								fileRenamed="onRenamedfile"
+								items="{
+									path: 'md_att>/File',
+									templateShareable: false
+								}"
+								mode="None"
+							>
+								<upload:toolbar>
+									<OverflowToolbar id="_IDGenOverflowToolbar3">
+										<ToolbarSpacer id="_IDGenToolbarSpacer3"/>
+										<upload:UploadSetToolbarPlaceholder id="_IDGenUploadSetToolbarPlaceholder"/>
+									</OverflowToolbar>
+								</upload:toolbar>
+								<upload:items>
+									<upload:UploadSetItem id="_IDGenUploadSetItem"
+										openPressed="onOpenfile"
+										removePressed="onRemoveAtt"
+										fileName="{md_att>FileName}"
+										mediaType="{md_att>MimeType}"
+										url="{md_att>url}"
+										thumbnailUrl="{md_att>thumbnailUrl}"
+										attributes="{
+											path: 'md_att>attributes',
+											templateShareable: false
+										}"
+										markers="{
+											path: 'md_att>markers',
+											templateShareable: false
+										}"
+										statuses="{
+											path: 'md_att>statuses',
+											templateShareable: false
+										}"
+										uploadState="{md_att>uploadState}"
+									>
+										<upload:attributes>
+											<ObjectAttribute id="_IDGenObjectAttribute"
+												title="{md_att>title}"
+												text="{md_att>text}"
+												active="{md_att>active}"
+											/>
+										</upload:attributes>
+										<upload:markers>
+											<ObjectMarker id="_IDGenObjectMarker"
+												type="{md_att>type}"
+												visibility="{md_att>visibility}"
+											/>
+										</upload:markers>
+										<upload:statuses>
+											<ObjectStatus id="_IDGenObjectStatus"
+												title="{md_att>title}"
+												text="{md_att>text}"
+												state="{md_att>state}"
+												icon="{md_att>icon}"
+												active="{md_att>active}"
+											/>
+										</upload:statuses>
+									</upload:UploadSetItem>
+								</upload:items>
+							</upload:UploadSet>
 					</IconTabFilter>
 				</items>
 			</IconTabBar>

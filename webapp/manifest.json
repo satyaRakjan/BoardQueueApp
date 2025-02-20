@@ -31,7 +31,7 @@
                     "annotations": [
                         "annotation0"
                     ],
-                    "localUri": "localService/metadata.xml",
+                    "localUri": "localService/ZOB_RE/metadata.xml",
                     "odataVersion": "2.0"
                 }
             },
@@ -40,6 +40,24 @@
                 "uri": "annotations/annotation0.xml",
                 "settings": {
                     "localUri": "annotations/annotation0.xml"
+                }
+            },
+            "API_CV_ATTACHMENT_SRV1_Annotation": {
+                "uri": "/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Annotations(TechnicalName='API_CV_ATTACHMENT_ANNO_MDL',Version='0001')/$value/",
+                "type": "ODataAnnotation",
+                "settings": {
+                    "localUri": "localService/API_CV_ATTACHMENT_SRV/API_CV_ATTACHMENT_SRV_Annotation.xml"
+                }
+            },
+            "API_CV_ATTACHMENT_SRV": {
+                "uri": "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV",
+                "type": "OData",
+                "settings": {
+                    "annotations": [
+                        "API_CV_ATTACHMENT_SRV_Annotation"
+                    ],
+                    "localUri": "localService/API_CV_ATTACHMENT_SRV/metadata.xml",
+                    "odataVersion": "2.0"
                 }
             }
         }
@@ -103,6 +121,18 @@
                     },
                     "headers": {
                         "sap-language": "en"
+                    }
+                }
+            },
+            "API_CV_ATTACHMENT_SRV1": {
+                "dataSource": "API_CV_ATTACHMENT_SRV1",
+                "preload": true,
+                "settings": {
+                    "defaultBindingMode": "TwoWay",
+                    "defaultCountMode": "Inline",
+                    "refreshAfterChange": false,
+                    "metadataUrlParams": {
+                        "sap-value-list": "none"
                     }
                 }
             }

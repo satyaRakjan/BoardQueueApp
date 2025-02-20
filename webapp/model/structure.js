@@ -28,13 +28,17 @@ function (JSONModel, Device,ListTable,CreateQueueTable) {
 
 
     return {
-   
+
         structure: function () {
             var Model = {
                 "UsedList" : ListTable.UsedList,
-                "CreateQueueForm": CreateQueueTable.CreateQueueForm,
-                "CreateQueueTable": CreateQueueTable.CreateQueue,
-                "DetailHeader" : CreateQueueTable.DetailHeader
+                "QueueItem": CreateQueueTable.QueueItem,
+                "QueueForm": CreateQueueTable.QueueForm,
+                "HeaderData": CreateQueueTable.HeaderData,
+                "QueueHeader": CreateQueueTable.QueueHeader,
+                "CreateQueueList" : CreateQueueTable.CreateQueueList,
+                "DetailHeader" : CreateQueueTable.DetailHeader,
+                "QueueTable": CreateQueueTable.QueueTable,
             }
             return Model
             

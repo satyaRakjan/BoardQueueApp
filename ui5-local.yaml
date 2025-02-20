@@ -30,6 +30,9 @@ server:
       configuration:
         ignoreCertError: false # If set to true, certificate errors will be ignored. E.g. self-signed certificates will be accepted
         backend:
+          - path: /sap/opu/odata/sap/ZOB_RE_SRV
+            url: https://fiorids4.sap.psp.co.th/
+            client: '300'
           - path: /sap
             url: https://fiorids4.sap.psp.co.th/
             client: '300'
