@@ -9,7 +9,9 @@ sap.ui.define([
     "sap/ui/model/Filter",
     "sap/m/MessageBox",
     "zobre/custom/customVariant",
-], (Controller, History, fioriLibrary,SessionStorageHelper,JSONModel,FilterOperator,functionHelp,Filter,MessageBox,customVariant) => {
+    "sap/m/MessageToast"
+
+], (Controller, History, fioriLibrary,SessionStorageHelper,JSONModel,FilterOperator,functionHelp,Filter,MessageBox,customVariant,MessageToast) => {
     "use strict";
     var sResponsivePaddingClasses = "sapUiResponsivePadding--header sapUiResponsivePadding--content sapUiResponsivePadding--footer";
     return Controller.extend("zobre.controller.Detail", {
@@ -24,8 +26,8 @@ sap.ui.define([
             this.oRouter.getRoute("RouteDetail").attachPatternMatched(this.onRouteMatched, this);
             this.oTable = this.getView().byId("detailTable");
             this.headerForm = this.getView().byId("DetailForm");
-         
-  
+            this.oUploadSet = this.getView().byId("UploadSet");
+          
 
             this.ViewBtn = this.getView().byId("ViewBtn");
             this.EditBtn = this.getView().byId("EditBtn");
@@ -652,11 +654,11 @@ sap.ui.define([
           oItem.removeAllStatuses();
         } else {
   
-          oUploadSet.removeIncompleteItem(oItem);
-          oUploadSet.removeAllItems();
+          this.oUploadSet.removeIncompleteItem(oItem);
+          this.oUploadSet.removeAllItems();
           await this.get_attacfile();
   
-          oUploadSet.getBinding("items").refresh();
+          this.oUploadSet.getBinding("items").refresh();
           MessageToast.show("Upload File Successfully.");
         }
   
@@ -692,7 +694,7 @@ sap.ui.define([
         }));
         oHeaderItem.addHeaderField(new sap.ui.core.Item({
           key: "LinkedSAPObjectKey",
-          text: this.Queue
+          text:this.ViewModel.getProperty("/Detail/Queue")
         }));
   
   
@@ -713,7 +715,6 @@ sap.ui.define([
       onRenamedfile: async function (oEvent) {
         // var oStatus = oEvent.getParameter("status")
         // this.byId("versionButton").setEnabled(false);
-        // var oUploadSet = this.byId("UploadSet");
         var oItem = oEvent.getParameter("item"),
           slugVal = encodeURIComponent(oItem.getFileName()),
           MediaType = oItem.getMediaType(),
@@ -736,12 +737,12 @@ sap.ui.define([
           FileName: slugVal
         };
         console.log(urlParameter)
-        // await this.oData_att( this.attachFile, "POST", "/RenameAttachment", urlParameter).then(async function (oData) {
-        //   MessageToast.show("Rename File Successfully.");
-        // }).catch(function (oError) {
+        await this.oData_att( this.attachFile, "POST", "/RenameAttachment", urlParameter).then(async function (oData) {
+          MessageToast.show("Rename File Successfully.");
+        }).catch(function (oError) {
 
-        //   MessageToast.show("Rename File Error.");
-        // });
+          MessageToast.show("Rename File Error.");
+        });
   
         // }
       },
@@ -765,10 +766,7 @@ sap.ui.define([
       },
   
       onRemoveAtt: async function (oEvent) {
-        // oEvent.preventDefault();
   
-        var oUploadSet = this.getView().byId("UploadSet");
-        var tap_att = this.getView().byId("obj_tab_attac");
         var oHeaderItem = oEvent.getParameter("item"),
           slugVal = oHeaderItem.getFileName(),
           MediaType = oHeaderItem.getMediaType(),
@@ -777,37 +775,31 @@ sap.ui.define([
         var that = this;
   
         var eNtity = "/AttachmentContentSet(DocumentInfoRecordDocType='" + oData_Att.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + oData_Att.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocPart='" + oData_Att.DocumentInfoRecordDocPart + "',DocumentInfoRecordDocVersion='" + oData_Att.DocumentInfoRecordDocVersion + "',LogicalDocument='" + oData_Att.LogicalDocument + "',ArchiveDocumentID='" + oData_Att.ArchiveDocumentID + "',LinkedSAPObjectKey='" + oData_Att.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + oData_Att.BusinessObjectTypeName + "')";
-        // var eNtity = "/AttachmentContentSet(DocumentInfoRecordDocType='',DocumentInfoRecordDocNumber='',DocumentInfoRecordDocPart='',DocumentInfoRecordDocVersion='',LogicalDocument='"+ oData_Att.LogicalDocument +"',ArchiveDocumentID='"+ oData_Att.ArchiveDocumentID +"',LinkedSAPObjectKey='"+ oData_Att.LinkedSAPObjectKey +"',BusinessObjectTypeName='"+ oData_Att.BusinessObjectTypeName +"')";
-        // your code here
-        Swal.fire({
-          title: 'Are you sure?',
-          text: "You want to Delete File?",
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonColor: '#3085d6',
-          cancelButtonColor: '#d33',
-          confirmButtonText: 'Yes',
-          allowOutsideClick: false
-        }).then(async (result) => {
-          if (result.isConfirmed) {
-            // var oHeaderItem = oEvent.getParameter("item");
+ 
+
+      //   MessageBox.confirm("คุณแน่ใจที่จะลบรายการนี้ ?", {
+      //     title: "Confirm",
+      //     actions: [sap.m.MessageBox.Action.OK, sap.m.MessageBox.Action.CLOSE],
+      //     onClose:async function (sAction) {
+      //         if (sAction === "OK") {
+      //           await that.deleteData(that.attachFile, eNtity).then(async function (oData) {
+      //             that.oUploadSet.removeItem(oHeaderItem);
+      //             oHeaderItem ? oHeaderItem.destroy() : null;
+      //             MessageToast.show("Delete File Successfully.");
+      
+      //           }).catch(function (oError) {
+      //             console.log("oError", oError);
+      //             MessageToast.show("Delete File Error.");
+      //           });
+      //         } else {
+      //         }
+      //     },
+      //     emphasizedAction: "OK",
+      //     styleClass: sResponsivePaddingClasses,
+      //     dependentOn: this.getView()
+      // });
+
   
-            tap_att.setBusy(true);
-            await that.deleteData( that.attachFile, eNtity).then(async function (oData) {
-              // console.log("Data", oData);
-              oUploadSet.removeItem(oHeaderItem);
-              oHeaderItem ? oHeaderItem.destroy() : null;
-              tap_att.setBusy(false);
-              MessageToast.show("Delete File Successfully.");
-  
-            }).catch(function (oError) {
-              console.log("oError", oError);
-              tap_att.setBusy(false);
-              MessageToast.show("Delete File Error.");
-            });
-  
-          }
-        });
   
         // return false;
       },
@@ -925,6 +917,35 @@ sap.ui.define([
           const i = parseInt(Math.floor(Math.log(bytes) / Math.log(k)));
           return Math.round(100 * (bytes / Math.pow(k, i))) / 100 + ' ' + sizes[i];
         }
+      },
+    
+      readData: async function (oModel, sPath) {
+        return new Promise(function (resolve, reject) {
+          //console.log(aFilters);
+          oModel.read(sPath, {
+            success: function (oData, oResponse) {
+              resolve(oData);
+              //console.log("Unexpand ", oResponse);
+            },
+            error: function (oError) {
+              reject(oError);
+            }
+          });
+        });
+      },
+      deleteData: async function (oModel, sPath) {
+        return new Promise(function (resolve, reject) {
+          //console.log(aFilters);
+          oModel.remove(sPath, {
+            success: function (oData) {
+              resolve(oData);
+            },
+            error: function (oError) {
+              reject(oError);
+            },
+          });
+  
+        });
       },
       _registerForP13n: function (sCol) {
 
