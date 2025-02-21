@@ -169,7 +169,7 @@
 							<OverflowToolbar id="detailTabletoolbar" style="Clear">
 							    <!-- <Title id="titleItem" text="Persons"/> -->
 								<!-- <ToolbarSeparator id="_IDGenToolbarSeparator1"/> -->
-								<smartVariantManagement:SmartVariantManagement id="VariantDetail" for="persoTable" persistencyKey="VariantKey"/>
+								<smartVariantManagement:SmartVariantManagement id="VariantDetail" persistencyKey="VariantKey"/>
 								<ToolbarSpacer id="_IDGenToolbarSpacer2"/>
 								<Button id="ItemBen" icon="sap-icon://action-settings" press="openPersoDialog"/>
 							</OverflowToolbar>

@@ -1,5 +1,5 @@
 {
-    "_version": "1.65.0",
+    "_version": "1.45.0",
     "sap.app": {
         "id": "zobre",
         "type": "application",
@@ -42,7 +42,7 @@
                     "localUri": "annotations/annotation0.xml"
                 }
             },
-            "API_CV_ATTACHMENT_SRV1_Annotation": {
+            "API_CV_ATTACHMENT_SRV_Annotation": {
                 "uri": "/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Annotations(TechnicalName='API_CV_ATTACHMENT_ANNO_MDL',Version='0001')/$value/",
                 "type": "ODataAnnotation",
                 "settings": {
@@ -82,7 +82,7 @@
     "sap.ui5": {
         "flexEnabled": true,
         "dependencies": {
-            "minUI5Version": "1.132.0",
+            "minUI5Version": "1.120.0",
             "libs": {
                 "sap.m": {},
                 "sap.ui.core": {}
@@ -124,8 +124,8 @@
                     }
                 }
             },
-            "API_CV_ATTACHMENT_SRV1": {
-                "dataSource": "API_CV_ATTACHMENT_SRV1",
+            "API_CV_ATTACHMENT_SRV": {
+                "dataSource": "API_CV_ATTACHMENT_SRV",
                 "preload": true,
                 "settings": {
                     "defaultBindingMode": "TwoWay",

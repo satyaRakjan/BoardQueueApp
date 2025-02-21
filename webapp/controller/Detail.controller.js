@@ -14,18 +14,26 @@ sap.ui.define([
     var sResponsivePaddingClasses = "sapUiResponsivePadding--header sapUiResponsivePadding--content sapUiResponsivePadding--footer";
     return Controller.extend("zobre.controller.Detail", {
         onInit() {
+
+
             this._oDataModel = this.getOwnerComponent().getModel("ZOBRE");
+            this.attachFile = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV");
+
             this.structureList =  this.getOwnerComponent().getModel("structureList");
             this.oRouter = this.getOwnerComponent().getRouter();
             this.oRouter.getRoute("RouteDetail").attachPatternMatched(this.onRouteMatched, this);
             this.oTable = this.getView().byId("detailTable");
             this.headerForm = this.getView().byId("DetailForm");
-
+         
+  
 
             this.ViewBtn = this.getView().byId("ViewBtn");
             this.EditBtn = this.getView().byId("EditBtn");
             this.UndoBtn = this.getView().byId("UndoBtn");
             this.SaveBtn = this.getView().byId("SaveBtn");
+
+
+
             var oBtn = new JSONModel({
               fullScreen: true,
               exitFullScreen: false,
@@ -53,30 +61,7 @@ sap.ui.define([
         this.ViewModel = this.getView().getModel("Detail");
       
 
-        // var urlParameter = {
-        //   LinkedSAPObjectKey: getProductCode,
-        //   BusinessObjectTypeName: 'MARA',
-        //   HarmonizedDocumentType: '',
-        //   SAPObjectType: '',
-        //   SAPObjectNodeType: ''
-        // };
-        // var that = this;
-        // this._AttachModel = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
-        // var  getAttach = await new Promise((resolve, reject) => {
-        //   that._AttachModel.callFunction("/GetAllOriginals", {
-        //     method: "GET",
-        //     urlParameters: urlParameter,
-        //     success: async function (oData, response) {
-        //       console.log(oData)
-        //       resolve(oData.results);
-        //     },
-        //     error: function (req, status, oError) {
-        //       console.error(oError)
-        //       reject([]);
-        //     }
-        //   });
-        // });
-       
+    
 
 
 
@@ -120,12 +105,12 @@ sap.ui.define([
         Variant.registerApplyData(that.onVariantApplyData.bind(that));
 
       },
-      refreshView:function(){
+      refreshView:async function(){
         var oStoredUser = SessionStorageHelper.getItem("DetialObject");
         console.log(oStoredUser)
         this.ViewModel.setProperty("/Detail", oStoredUser);
         this.ViewModel.setProperty("/EditData", {...oStoredUser});
-
+       
         this.ViewBtn.setVisible(false);
         this.EditBtn.setVisible(true);
         this.UndoBtn.setVisible(false);
@@ -151,6 +136,27 @@ sap.ui.define([
         .catch(function (oError) {
           console.error(oError);
         });
+
+        await this.get_attacfile();
+
+        // var urlParameter = {
+        //   LinkedSAPObjectKey:oStoredUser.Queue,
+        //   BusinessObjectTypeName: 'OB01',
+        //   SemanticObject: '',
+        //   SAPObjectType: '',
+        //   SAPObjectNodeType: ''
+        // };
+
+
+        // var getAttach =  this.oData_att( this.attachFile,"GET","/GetAllOriginals",urlParameter);
+        // getAttach.then(function (data) { 
+        //   console.log(data);
+
+
+        // }.bind(this))
+        // .catch(function (oError) {
+        //   console.error(oError);
+        // });
 
       },
       bidingForm:function(sType){
@@ -563,6 +569,28 @@ sap.ui.define([
         this.oButtons.setProperty("/fullScreen", true);
         this.oButtons.setProperty("/exitFullScreen", false);
       },
+      oData_att: async function (oModel, sMethod, sPath, sUrlPara) {
+        return new Promise(function (resolve, reject) {
+          //console.log(aFilters);
+          oModel.callFunction(
+            sPath, {
+            method: sMethod,
+            urlParameters: sUrlPara,
+            success: function (oData, response) {
+  
+              resolve(oData);
+  
+            },
+            error: function (req, status, oError) {
+              // var err = req.responseJSON.value;
+              // var err = req.responseText;
+              // console.log("oError API", err);
+              reject(oError);
+            }
+          });
+  
+        });
+      },
       fetchOdata: function (EntityName, oExpand, oFilter) {
       
         var setFilter = [],
@@ -598,27 +626,15 @@ sap.ui.define([
       createOdata: function (EntityName, oVal) {
         var that = this;
         var result ;
-      
-  
-  
         return new Promise(function (resolve, reject) {
           that._oDataModel.create("/" + EntityName, oVal, {
             success: (oData, response) => {
               console.log(response)
               if (response) {
-                // if (response.headers["sap-message"]) {
-                //   msg = JSON.parse(response.headers["sap-message"]);
-                // }
               }
-              // result = { val: oData, msg: msg };
               resolve(oData);
             },
             error: (oError, response) => {
-              // if (response) {
-              //   msg = JSON.parse(response.headers["sap-message"]);
-              // }
-              // result = { val: oError, msg: msg };
-  
               reject(oError);
             },
           });
@@ -626,17 +642,16 @@ sap.ui.define([
       },
 
       onUploadCompleted: async function (oEvent) {
-        this.oItemToUpdate = null;
-        var oStatus = oEvent.getParameter("status")
+        var oStatus = oEvent.getParameter("status");
+        console.log(oEvent)
         // this.byId("versionButton").setEnabled(false);
-        var oUploadSet = this.byId("UploadSet");
         var oItem = oEvent.getParameter("item");
+        console.log(oItem)
         if (oStatus && oStatus !== 201) {
           oItem.setUploadState("Error");
           oItem.removeAllStatuses();
         } else {
   
-          // oUploadSet.removeAllIncompleteItems();
           oUploadSet.removeIncompleteItem(oItem);
           oUploadSet.removeAllItems();
           await this.get_attacfile();
@@ -689,6 +704,9 @@ sap.ui.define([
           key: "x-csrf-token",
           text: token
         }));
+
+
+        console.log(oHeaderItem)
   
   
       },
@@ -702,7 +720,6 @@ sap.ui.define([
           Path = oItem.getBindingContext("md_att").getPath();
         var oData_Att = this.getView().getModel("md_att").getProperty(Path);
         // debugger
-        var oModel_att = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
         // if (oStatus && oStatus !== 201) {
         // 	MessageToast.show("Rename File Error.");
         // } else {
@@ -718,14 +735,13 @@ sap.ui.define([
           SemanticObject: oData_Att.SemanticObject,
           FileName: slugVal
         };
-        await this.oData_att(oModel_att, "POST", "/RenameAttachment", urlParameter).then(async function (oData) {
-          // console.log("Rename ATT", oData);
-          MessageToast.show("Rename File Successfully.");
-        }).catch(function (oError) {
-          // Handle error
-          // console.log("oError", oError);
-          MessageToast.show("Rename File Error.");
-        });
+        console.log(urlParameter)
+        // await this.oData_att( this.attachFile, "POST", "/RenameAttachment", urlParameter).then(async function (oData) {
+        //   MessageToast.show("Rename File Successfully.");
+        // }).catch(function (oError) {
+
+        //   MessageToast.show("Rename File Error.");
+        // });
   
         // }
       },
@@ -759,7 +775,6 @@ sap.ui.define([
           Path = oHeaderItem.getBindingContext("md_att").getPath();
         var oData_Att = this.getView().getModel("md_att").getProperty(Path);
         var that = this;
-        var oModel_att = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
   
         var eNtity = "/AttachmentContentSet(DocumentInfoRecordDocType='" + oData_Att.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + oData_Att.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocPart='" + oData_Att.DocumentInfoRecordDocPart + "',DocumentInfoRecordDocVersion='" + oData_Att.DocumentInfoRecordDocVersion + "',LogicalDocument='" + oData_Att.LogicalDocument + "',ArchiveDocumentID='" + oData_Att.ArchiveDocumentID + "',LinkedSAPObjectKey='" + oData_Att.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + oData_Att.BusinessObjectTypeName + "')";
         // var eNtity = "/AttachmentContentSet(DocumentInfoRecordDocType='',DocumentInfoRecordDocNumber='',DocumentInfoRecordDocPart='',DocumentInfoRecordDocVersion='',LogicalDocument='"+ oData_Att.LogicalDocument +"',ArchiveDocumentID='"+ oData_Att.ArchiveDocumentID +"',LinkedSAPObjectKey='"+ oData_Att.LinkedSAPObjectKey +"',BusinessObjectTypeName='"+ oData_Att.BusinessObjectTypeName +"')";
@@ -778,7 +793,7 @@ sap.ui.define([
             // var oHeaderItem = oEvent.getParameter("item");
   
             tap_att.setBusy(true);
-            await that.deleteData(oModel_att, eNtity).then(async function (oData) {
+            await that.deleteData( that.attachFile, eNtity).then(async function (oData) {
               // console.log("Data", oData);
               oUploadSet.removeItem(oHeaderItem);
               oHeaderItem ? oHeaderItem.destroy() : null;
@@ -795,6 +810,121 @@ sap.ui.define([
         });
   
         // return false;
+      },
+      get_attacfile: async function () {
+        var that = this;
+        var oView = this.getView();
+        // var tap_att = oView.byId("obj_tab_attac");
+  
+        var rowdata = {};
+        var rowdata_s = {};
+        var markers = [];
+        var statuses = [];
+        var File = [];
+
+        // tap_att.setBusy(true);
+  
+        var urlParameter = {
+          LinkedSAPObjectKey:  this.ViewModel.getProperty("/Detail/Queue"),
+          BusinessObjectTypeName: 'OB01',
+          SemanticObject: '',
+          SAPObjectType: '',
+          SAPObjectNodeType: ''
+        };
+        await this.oData_att( this.attachFile, "GET", "/GetAllOriginals", urlParameter).then(async function (oData) {
+          console.log("Data ATT", oData);
+          for (const val of oData.results) {
+            rowdata["ArchiveDocumentID"] = val.ArchiveDocumentID;
+            rowdata["BusinessObjectType"] = val.BusinessObjectType;
+            rowdata["BusinessObjectTypeName"] = val.BusinessObjectTypeName;
+            rowdata["DocumentInfoRecordDocNumber"] = val.DocumentInfoRecordDocNumber;
+            rowdata["DocumentInfoRecordDocPart"] = val.DocumentInfoRecordDocPart;
+            rowdata["DocumentInfoRecordDocType"] = val.DocumentInfoRecordDocType;
+            rowdata["DocumentInfoRecordDocVersion"] = val.DocumentInfoRecordDocVersion;
+            var url = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='" + val.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + val.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocPart='" + val.DocumentInfoRecordDocPart + "',DocumentInfoRecordDocVersion='" + val.DocumentInfoRecordDocVersion + "',LogicalDocument='" + val.LogicalDocument + "',ArchiveDocumentID='" + val.ArchiveDocumentID + "',LinkedSAPObjectKey='" + val.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + val.BusinessObjectTypeName + "')/$value";
+            rowdata["url"] = url;
+            // rowdata["thumbnailUrl"] = url;
+            rowdata["FileName"] = val.FileName;
+            rowdata["MimeType"] = val.MimeType;
+            rowdata["LinkedSAPObjectKey"] = val.LinkedSAPObjectKey;
+            rowdata["LogicalDocument"] = val.LogicalDocument;
+            rowdata["SAPObjectNodeType"] = val.SAPObjectNodeType;
+            rowdata["SAPObjectType"] = val.SAPObjectType;
+            rowdata["SemanticObject"] = val.SemanticObject;
+  
+            rowdata_s["title"] = "Uploaded By";
+            rowdata_s["text"] = val.CreatedByUserFullName;
+            rowdata_s["active"] = false;
+            statuses.push(rowdata_s);
+            rowdata_s = {};
+  
+            rowdata_s["title"] = "Uploaded On";
+  
+            var date = new Date(val.CreationDateTime);
+            var dateFormat = sap.ui.core.format.DateFormat.getDateInstance({
+              pattern: "dd-MM-yyyy HH:mm:ss"
+            });
+            var fdateFormatted = dateFormat.format(date);
+            rowdata_s["text"] = fdateFormatted;
+            rowdata_s["active"] = false;
+            statuses.push(rowdata_s);
+            rowdata_s = {};
+  
+            rowdata_s["title"] = "File Size";
+            rowdata_s["text"] = formatFileSize(val.FileSize);
+            rowdata_s["active"] = false;
+            statuses.push(rowdata_s);
+            rowdata_s = {};
+  
+            rowdata_s["title"] = "Source";
+            rowdata_s["text"] = val.Source;
+            rowdata_s["active"] = false;
+            statuses.push(rowdata_s);
+            rowdata_s = {};
+  
+            rowdata["uploadState"] = "Complete";
+            rowdata["statuses"] = statuses;
+            statuses = [];
+  
+            var ExternalDocumentStatus = "";
+            var entity = "/A_DocumentInfoRecordAttch(DocumentInfoRecordDocType='" + val.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + val.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocVersion='" + val.DocumentInfoRecordDocVersion + "',DocumentInfoRecordDocPart='" + val.DocumentInfoRecordDocPart + "')";
+            await that.readData( that.attachFile, entity).then(function (oDataInfo) {
+              // console.log("DocumentInfoRecordAttch", oDataInfo);
+              ExternalDocumentStatus = oDataInfo.ExternalDocumentStatus;
+            });
+  
+            if(ExternalDocumentStatus == "10")
+            {
+              File.push(rowdata);
+            }
+            rowdata = {};
+  
+          }
+  
+          var oModel = new sap.ui.model.json.JSONModel();
+          console.log("oData_file", File);
+  
+          var Files = {};
+  
+          Files = { File };
+  
+          oModel.setData(Files);
+          oView.setModel(oModel, "md_att");
+          Files = {};
+        }).catch(function (oError) {
+          // Handle error
+          console.log("oError", oError);
+        });
+  
+        // tap_att.setBusy(false);
+  
+        function formatFileSize(bytes) {
+          if (bytes === 0) return '0 Bytes';
+          const k = 1024;
+          const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+          const i = parseInt(Math.floor(Math.log(bytes) / Math.log(k)));
+          return Math.round(100 * (bytes / Math.pow(k, i))) / 100 + ' ' + sizes[i];
+        }
       },
       _registerForP13n: function (sCol) {
 

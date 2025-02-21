@@ -41,7 +41,7 @@ sap.ui.define([
             this.setModel(models.createDeviceModel(), "device");
             this.setModel(structure.structure(), "structureList");
             this.setModel(this.getModel("ZOBRE"));
-
+            // this.setModel(this.getModel("API_CV_ATTACHMENT_SRV"));
             // enable routing
             this.getRouter().initialize();
         },
