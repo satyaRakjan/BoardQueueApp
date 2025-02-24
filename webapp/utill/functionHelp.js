@@ -205,7 +205,11 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
                 result.vPath_f4 = "/MaterialHelpSet"
                 result.aCol = [{ Label: "Material", FieldName: "Material", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
                 { Label: "Description", FieldName: "Description", Type: "Text", Key: "", DescKey: '', Filter: "X" },
-                 ];
+                { Label: "MatGroupDes", FieldName: "MatGroupDes", Type: "Text", Key: "", DescKey: '', Filter: "X" },    
+                { Label: "WasteNo", FieldName: "WasteNo", Type: "Text", Key: "", DescKey: '', Filter: "X" },    
+                { Label: "ActionCodeDes", FieldName: "ActionCodeDes", Type: "Text", Key: "", DescKey: '', Filter: "X" },  
+                { Label: "Supplier", FieldName: "Supplier", Type: "Text", Key: "", DescKey: '', Filter: "X" },      
+                ];
                  break;
                 case "Plant":
                     result.title = "Plant";
@@ -224,14 +228,22 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
                     { Label: "Supplier", FieldName: "Supplier", Type: "Text", Key: "", DescKey: '', Filter: "X" },
                     ];
                     break;
-                case "Department":
-                case "DepartmentTo":
+                case "DepartFrom":
+                case "DepartTo":
                     result.title = "Department";
                     result.vPath_f4 = "/DepartHelpSet";
                     result.aCol = [{ Label: "CompanyCode", FieldName: "CompanyCode", Type: "Text", Key: "", DescKey: '', Filter: "X" },
                     { Label: "Department", FieldName: "Department", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
                     ];
-                    break;
+                break;
+
+                case "InspType":
+                result.title = "Inspec Type";
+                result.vPath_f4 = "/InspecHelpSet";
+                result.aCol = [{ Label: "Description", FieldName: "Description", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                { Label: "InspecType", FieldName: "InspecType", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                ];
+            break;
               }
 
 

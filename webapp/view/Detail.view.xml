@@ -190,6 +190,7 @@
 								uploadUrl="/sap/opu/odata/SAP/API_CV_ATTACHMENT_SRV/AttachmentContentSet"
 								uploadCompleted="onUploadCompleted"
 								beforeUploadStarts="onBeforeUploadStarts"
+								afterItemRemoved="onAfterItemRemoved"
 								fileRenamed="onRenamedfile"
 								items="{
 									path: 'md_att>/File',

@@ -1,195 +1,200 @@
 {
-    "_version": "1.45.0",
-    "sap.app": {
-        "id": "zobre",
-        "type": "application",
-        "i18n": "i18n/i18n.properties",
-        "applicationVersion": {
-            "version": "0.0.1"
-        },
-        "title": "{{appTitle}}",
-        "description": "{{appDescription}}",
-        "resources": "resources.json",
-        "sourceTemplate": {
-            "id": "@sap/generator-fiori:basic",
-            "version": "1.15.6",
-            "toolsId": "bae84504-5ccb-4422-b8b2-c419c4e61de8"
-        },
-        "dataSources": {
-            "UsedList": {
-                "uri": "model/UsedList.json",
-                "type": "JSON"
-            },
-            "CreateQList": {
-                "uri": "model/CreateQList.json",
-                "type": "JSON"
-            },
-            "ZOB_RE_SRV": {
-                "uri": "/sap/opu/odata/sap/ZOB_RE_SRV",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        "annotation0"
-                    ],
-                    "localUri": "localService/ZOB_RE/metadata.xml",
-                    "odataVersion": "2.0"
-                }
-            },
-            "annotation0": {
-                "type": "ODataAnnotation",
-                "uri": "annotations/annotation0.xml",
-                "settings": {
-                    "localUri": "annotations/annotation0.xml"
-                }
-            },
-            "API_CV_ATTACHMENT_SRV_Annotation": {
-                "uri": "/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Annotations(TechnicalName='API_CV_ATTACHMENT_ANNO_MDL',Version='0001')/$value/",
-                "type": "ODataAnnotation",
-                "settings": {
-                    "localUri": "localService/API_CV_ATTACHMENT_SRV/API_CV_ATTACHMENT_SRV_Annotation.xml"
-                }
-            },
-            "API_CV_ATTACHMENT_SRV": {
-                "uri": "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV",
-                "type": "OData",
-                "settings": {
-                    "annotations": [
-                        "API_CV_ATTACHMENT_SRV_Annotation"
-                    ],
-                    "localUri": "localService/API_CV_ATTACHMENT_SRV/metadata.xml",
-                    "odataVersion": "2.0"
-                }
-            }
-        }
+  "_version": "1.45.0",
+  "sap.app": {
+    "id": "zobre",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "0.0.1"
     },
-    "sap.ui": {
-        "fullWidth": true,
-        "technology": "UI5",
-        "icons": {
-            "icon": "",
-            "favIcon": "",
-            "phone": "",
-            "phone@2": "",
-            "tablet": "",
-            "tablet@2": ""
-        },
-        "deviceTypes": {
-            "desktop": true,
-            "tablet": true,
-            "phone": true
-        }
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap/generator-fiori:basic",
+      "version": "1.15.6",
+      "toolsId": "bae84504-5ccb-4422-b8b2-c419c4e61de8"
     },
-    "sap.ui5": {
-        "flexEnabled": true,
-        "dependencies": {
-            "minUI5Version": "1.120.0",
-            "libs": {
-                "sap.m": {},
-                "sap.ui.core": {}
-            }
-        },
-        "contentDensities": {
-            "compact": true,
-            "cozy": true
-        },
-        "models": {
-            "i18n": {
-                "type": "sap.ui.model.resource.ResourceModel",
-                "settings": {
-                    "bundleName": "zobre.i18n.i18n"
-                }
-            },
-            "UsedList": {
-                "type": "sap.ui.model.json.JSONModel",
-                "dataSource": "UsedList"
-            },
-            "CreateQList": {
-                "type": "sap.ui.model.json.JSONModel",
-                "dataSource": "CreateQList"
-            },
-            "ZOBRE": {
-                "preload": false,
-                "dataSource": "ZOB_RE_SRV",
-                "settings": {
-                    "defaultBindingMode": "TwoWay",
-                    "defaultCountMode": "Inline",
-                    "refreshAfterChange": false,
-                    "defaultOperationMode": "Client",
-                    "useBatch": false,
-                    "metadataUrlParams": {
-                        "sap-value-list": "none"
-                    },
-                    "headers": {
-                        "sap-language": "en"
-                    }
-                }
-            },
-            "API_CV_ATTACHMENT_SRV": {
-                "dataSource": "API_CV_ATTACHMENT_SRV",
-                "preload": true,
-                "settings": {
-                    "defaultBindingMode": "TwoWay",
-                    "defaultCountMode": "Inline",
-                    "refreshAfterChange": false,
-                    "metadataUrlParams": {
-                        "sap-value-list": "none"
-                    }
-                }
-            }
-        },
-        "resources": {
-            "css": [
-                {
-                    "uri": "css/style.css"
-                }
-            ]
-        },
-        "routing": {
-            "config": {
-                "routerClass": "sap.m.routing.Router",
-                "controlAggregation": "pages",
-                "controlId": "fcl",
-                "transition": "slide",
-                "type": "View",
-                "viewType": "XML",
-                "path": "zobre.view",
-                "async": true,
-                "viewPath": "zobre.view"
-            },
-            "routes": [
-                {
-                    "name": "RouteApp",
-                    "pattern": ":?query:",
-                    "target": [
-                        "TargetApp"
-                    ]
-                },
-                {
-                    "name": "RouteDetail",
-                    "pattern": "Detail/{PO}/{layout}",
-                    "target": [
-                        "TragetDetail"
-                    ]
-                }
-            ],
-            "targets": {
-                "TargetApp": {
-                    "id": "List",
-                    "name": "List",
-                    "controlAggregation": "beginColumnPages"
-                },
-                "TragetDetail": {
-                    "viewId": "Detail",
-                    "viewName": "Detail",
-                    "controlAggregation": "midColumnPages"
-                }
-            }
-        },
-        "rootView": {
-            "viewName": "zobre.view.App",
-            "type": "XML",
-            "async": true,
-            "id": "fcl"
+    "dataSources": {
+      "UsedList": {
+        "uri": "model/UsedList.json",
+        "type": "JSON"
+      },
+      "CreateQList": {
+        "uri": "model/CreateQList.json",
+        "type": "JSON"
+      },
+      "ZOB_RE_SRV": {
+        "uri": "/sap/opu/odata/sap/ZOB_RE_SRV/",
+        "type": "OData",
+        "settings": {
+          "annotations": [
+            "annotation0"
+          ],
+          "localUri": "localService/ZOB_RE_SRV/metadata.xml",
+          "odataVersion": "2.0"
         }
+      },
+      "annotation0": {
+        "type": "ODataAnnotation",
+        "uri": "annotations/annotation0.xml",
+        "settings": {
+          "localUri": "annotations/annotation0.xml"
+        }
+      },
+      "API_CV_ATTACHMENT_SRV_Annotation": {
+        "uri": "/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Annotations(TechnicalName='API_CV_ATTACHMENT_ANNO_MDL',Version='0001')/$value/",
+        "type": "ODataAnnotation",
+        "settings": {
+          "localUri": "localService/API_CV_ATTACHMENT_SRV/API_CV_ATTACHMENT_SRV_Annotation.xml"
+        }
+      },
+      "API_CV_ATTACHMENT_SRV": {
+        "uri": "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV",
+        "type": "OData",
+        "settings": {
+          "annotations": [
+            "API_CV_ATTACHMENT_SRV_Annotation"
+          ],
+          "localUri": "localService/API_CV_ATTACHMENT_SRV/metadata.xml",
+          "odataVersion": "2.0"
+        }
+      }
     }
+  },
+  "sap.ui": {
+    "fullWidth": true,
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "zobre.i18n.i18n"
+        }
+      },
+      "UsedList": {
+        "type": "sap.ui.model.json.JSONModel",
+        "dataSource": "UsedList"
+      },
+      "CreateQList": {
+        "type": "sap.ui.model.json.JSONModel",
+        "dataSource": "CreateQList"
+      },
+      "ZOBRE": {
+        "preload": false,
+        "dataSource": "ZOB_RE_SRV",
+        "settings": {
+          "defaultBindingMode": "TwoWay",
+          "defaultCountMode": "Inline",
+          "refreshAfterChange": false,
+          "defaultOperationMode": "Client",
+          "useBatch": false,
+          "metadataUrlParams": {
+            "sap-value-list": "none"
+          },
+          "headers": {
+            "sap-language": "en"
+          }
+        }
+      },
+      "API_CV_ATTACHMENT_SRV": {
+        "dataSource": "API_CV_ATTACHMENT_SRV",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay",
+          "defaultCountMode": "Inline",
+          "refreshAfterChange": false,
+          "metadataUrlParams": {
+            "sap-value-list": "none"
+          }
+        }
+      },
+      "ZOB_RE_SRV": {
+        "dataSource": "ZOB_RE_SRV",
+        "preload": true,
+        "settings": {}
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "controlAggregation": "pages",
+        "controlId": "fcl",
+        "transition": "slide",
+        "type": "View",
+        "viewType": "XML",
+        "path": "zobre.view",
+        "async": true,
+        "viewPath": "zobre.view"
+      },
+      "routes": [
+        {
+          "name": "RouteApp",
+          "pattern": ":?query:",
+          "target": [
+            "TargetApp"
+          ]
+        },
+        {
+          "name": "RouteDetail",
+          "pattern": "Detail/{PO}/{layout}",
+          "target": [
+            "TragetDetail"
+          ]
+        }
+      ],
+      "targets": {
+        "TargetApp": {
+          "id": "List",
+          "name": "List",
+          "controlAggregation": "beginColumnPages"
+        },
+        "TragetDetail": {
+          "viewId": "Detail",
+          "viewName": "Detail",
+          "controlAggregation": "midColumnPages"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "zobre.view.App",
+      "type": "XML",
+      "async": true,
+      "id": "fcl"
+    }
+  }
 }

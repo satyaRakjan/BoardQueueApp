@@ -173,29 +173,59 @@ sap.ui.define([
 
               var oFilters = [];
               switch (sName) {
+                case "Material":
+                  let getQeueuType =  that.QueueModel.getProperty("/Header/Data/QueueType");
+                  console.log(getQeueuType)
+                  if(getQeueuType === "1"){
+                    oFilters.push(new Filter("Supplier", FilterOperator.EQ, that.QueueModel.getProperty("/Header/Data/Supplier")));
+
+        
+
+                  }else if(getQeueuType === "2"){
+                    oFilters.push(new Filter("Supplier", FilterOperator.EQ, that.QueueModel.getProperty("/Header/Data/Customer")));
+
+        
+
+                  }
+    
+                break;
                 case "BaseUnit":
-                  console.log(data)
-                  // if ((data.Plant != "" || data.Plant != null ) && (data.Sloc != "" || data.Sloc != null )) {
+         
                   oFilters.push(new Filter("Material", FilterOperator.EQ, data.Data.Material));
-                  // }
       
                   break;
+                  case "DepartFrom":
+                    case "DepartTo":
+                      
+
+                    oFilters.push(new Filter("CompanyCode", FilterOperator.EQ,that.QueueModel.getProperty("/Header/CompanyCode")));
+        
+                    break;
+
+    
+             
+                  
       
                 default:
                   break;
               }
+
+              console.log(oFilters)
               var oModel = this.getOwnerComponent().getModel("ZOBRE");
               
               await functionHelp.ValueHelpShow(getValueStru.title, getValueStru.vPath_f4, getValueStru.aCol, oModel, oFilters).then(async function (oData) {
                   // console.log(oData);
                   for (const data_f4 of oData) {
                     console.log(data_f4)
+                    console.log(sName)
                       switch (sName) {
                         case "BaseUnit":
                           oEvent.getSource().setValue(data_f4.UoM);
                           break;
                          case "CompanyCode":
                           that.QueueModel.setProperty("/Header/CompanyName",data_f4.CompanyName);
+                          that.QueueModel.setProperty("/Header/DepartFrom","");
+                          that.QueueModel.setProperty("/Header/DepartTo","");
                           oEvent.getSource().setValue(data_f4.CompanyCode);
                           break;
                           case "Shipcond":
@@ -234,17 +264,27 @@ sap.ui.define([
                             console.log(data_f4.Description)
                             if(path){
                              that.QueueModel.setProperty(path+"/MaterialDes",data_f4.Description)
-
+                             that.QueueModel.setProperty(path+"/ActionCodeDes",data_f4.ActionCodeDes)
+                             that.QueueModel.setProperty(path+"/WasteNo",data_f4.WasteNo)
+                             that.QueueModel.setProperty(path+"/MatGroupDes",data_f4.MatGroupDes)
                             }
 
                               oEvent.getSource().setValue(data_f4.Material);
                             break;
 
-                          case "Department":
-                          case "DepartmentTo":
-                              oEvent.getSource().setValue(data_f4.Department);
+                          case "DepartFrom":
+                            that.QueueModel.setProperty("/Header/Data/DepartFrom",data_f4.Department);
+                          break;
+                          case "DepartTo":
+                            that.QueueModel.setProperty("/Header/Data/DepartTo",data_f4.Department);
+                              // that.QueueModel.setProperty("/Header/SupplierName","");
+                              // oEvent.getSource().setValue(data_f4.Department);
                               break;
-  
+                          case "InspType":
+                            that.QueueModel.setProperty("/Header/InspType",data_f4.InspecType);
+                            that.QueueModel.setProperty("/Header/InspecTypeDes",data_f4.Description);
+                            break;
+    
 
                           default:
                               break;
@@ -377,6 +417,7 @@ sap.ui.define([
                           value: { path:setPath } ,
                           name: item.Name,
                           showValueHelp : true,
+                          valueHelpOnly:true,
                           valueHelpRequest: that.onValueRequest.bind(that) 
                         });
   
@@ -392,6 +433,8 @@ sap.ui.define([
                           valueLiveUpdate: true,
                           name: item.Name,
                           showValueHelp : true,
+                          showValueHelp : true,
+                          valueHelpOnly:true,
                           valueHelpRequest: that.onValueRequest.bind(that),
                         });
   
@@ -402,6 +445,8 @@ sap.ui.define([
                           value: { path:setPath } ,
                           name: item.Name,
                           showValueHelp : true,
+                          showValueHelp : true,
+                          valueHelpOnly:true,
                           valueHelpRequest: that.onValueRequest.bind(that) 
                         });
                     }

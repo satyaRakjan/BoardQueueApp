@@ -50,6 +50,9 @@ sap.ui.define([
               EditList:[],
             })
             this.getView().setModel(oModel, "Detail");
+
+     
+            this.getView().setModel( new sap.ui.model.json.JSONModel(), "md_att");
         },
         
       onBeforeRouteMatched: function (oEvent) {
@@ -61,7 +64,7 @@ sap.ui.define([
         this.oFCL = this.getView().getParent().getParent();
         this.oButtons = this.getView().getModel("buttons");
         this.ViewModel = this.getView().getModel("Detail");
-      
+        this.attachModel = this.getView().getModel("md_att");
 
     
 
@@ -125,7 +128,9 @@ sap.ui.define([
         getOdata.then(function (data) { 
           if(data.results){
             this.ViewModel.setProperty("/Detail", data.results[0]);
-            this.ViewModel.setProperty("/EditData", {...data.results[0]});
+            let copiedDetail = JSON.parse(JSON.stringify(data.results[0]));
+
+            this.ViewModel.setProperty("/EditData",copiedDetail);
             let copiedArray = JSON.parse(JSON.stringify(data.results[0].NavItem.results));
             console.log(data.results[0])
 
@@ -404,13 +409,31 @@ sap.ui.define([
                 console.log(sName)
                 var oFilters = [];
                 switch (sName) {
+                  case "Material":
+                    let getQeueuType =  that.ViewModel.getProperty("/EditData/Data/QueueType");
+                    console.log(getQeueuType)
+                   if(getQeueuType === "1"){
+                    oFilters.push(new Filter("Supplier", FilterOperator.EQ,that.ViewModel.getProperty("/EditData/Data/Supplier")));
+  
+                    
+  
+                  }else if(getQeueuType === "2"){
+                    oFilters.push(new Filter("Supplier", FilterOperator.EQ, that.ViewModel.getProperty("/EditData/Data/Customer")));
+  
+                  }
+                  break;
                   case "BaseUnit":
                     // if ((data.Plant != "" || data.Plant != null ) && (data.Sloc != "" || data.Sloc != null )) {
                     oFilters.push(new Filter("Material", FilterOperator.EQ, data.Material));
                     // }
         
                     break;
-        
+                    case "DepartFrom":
+                      case "DepartTo":
+                      
+                      oFilters.push(new Filter("CompanyCode", FilterOperator.EQ,that.ViewModel.getProperty("/EditData/CompanyCode")));
+          
+                      break;
                   default:
                     break;
                 }
@@ -452,15 +475,25 @@ sap.ui.define([
                             case "Material":
                               if(path){
                                 that.ViewModel.setProperty(path+"/MaterialDes",data_f4.Description)
+                                that.ViewModel.setProperty(path+"/ActionCodeDes",data_f4.ActionCodeDes)
+                                that.ViewModel.setProperty(path+"/WasteNo",data_f4.WasteNo)
+                                that.ViewModel.setProperty(path+"/MatGroupDes",data_f4.MatGroupDes)
+
+                        
    
                                }
                                 oEvent.getSource().setValue(data_f4.Material);
                               break;
   
-                            case "Department":
-                            case "DepartmentTo":
-                                oEvent.getSource().setValue(data_f4.Department);
-                                break;
+                            case "DepartFrom":
+                              that.ViewModel.setProperty("/EditData/Data/DepartFrom", data_f4.Department);
+                              break;
+                            case "DepartTo":
+                              that.ViewModel.setProperty("/EditData/Data/DepartTo",data_f4.Department);
+                              break;
+                            case "InspecType":
+                              that.ViewModel.setProperty("/EditData/InspecType",data_f4.InspecType);
+                              break;
     
   
                             default:
@@ -654,13 +687,19 @@ sap.ui.define([
           oItem.removeAllStatuses();
         } else {
   
-          this.oUploadSet.removeIncompleteItem(oItem);
-          this.oUploadSet.removeAllItems();
+          // this.oUploadSet.removeAllItems(oItem);
+
+          // this.oUploadSet.removeAllItems();
+          this.oUploadSet.destroyItems();
+          this.oUploadSet.destroyIncompleteItems();
+
           await this.get_attacfile();
-  
+
           this.oUploadSet.getBinding("items").refresh();
-          MessageToast.show("Upload File Successfully.");
+          MessageBox.success("Upload File Successfully.");
         }
+
+
   
   
       },
@@ -738,10 +777,10 @@ sap.ui.define([
         };
         console.log(urlParameter)
         await this.oData_att( this.attachFile, "POST", "/RenameAttachment", urlParameter).then(async function (oData) {
-          MessageToast.show("Rename File Successfully.");
+          MessageBox.success("Rename File Successfully.");
         }).catch(function (oError) {
 
-          MessageToast.show("Rename File Error.");
+          MessageBox.error("Rename File Error.");
         });
   
         // }
@@ -773,7 +812,8 @@ sap.ui.define([
           Path = oHeaderItem.getBindingContext("md_att").getPath();
         var oData_Att = this.getView().getModel("md_att").getProperty(Path);
         var that = this;
-  
+        console.log(oEvent.getSource())
+        console.log(oHeaderItem)
         var eNtity = "/AttachmentContentSet(DocumentInfoRecordDocType='" + oData_Att.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + oData_Att.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocPart='" + oData_Att.DocumentInfoRecordDocPart + "',DocumentInfoRecordDocVersion='" + oData_Att.DocumentInfoRecordDocVersion + "',LogicalDocument='" + oData_Att.LogicalDocument + "',ArchiveDocumentID='" + oData_Att.ArchiveDocumentID + "',LinkedSAPObjectKey='" + oData_Att.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + oData_Att.BusinessObjectTypeName + "')";
  
 
@@ -802,6 +842,29 @@ sap.ui.define([
   
   
         // return false;
+      },
+      onAfterItemRemoved:async function (oEvent) {
+
+        var oHeaderItem = oEvent.getParameter("item"),
+        slugVal = oHeaderItem.getFileName(),
+        MediaType = oHeaderItem.getMediaType(),
+        Path = oHeaderItem.getBindingContext("md_att").getPath();
+      var oData_Att = this.getView().getModel("md_att").getProperty(Path);
+      var that = this;
+      console.log(oEvent.getSource())
+      console.log(oHeaderItem)
+      var eNtity = "/AttachmentContentSet(DocumentInfoRecordDocType='" + oData_Att.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + oData_Att.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocPart='" + oData_Att.DocumentInfoRecordDocPart + "',DocumentInfoRecordDocVersion='" + oData_Att.DocumentInfoRecordDocVersion + "',LogicalDocument='" + oData_Att.LogicalDocument + "',ArchiveDocumentID='" + oData_Att.ArchiveDocumentID + "',LinkedSAPObjectKey='" + oData_Att.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + oData_Att.BusinessObjectTypeName + "')";
+
+            await that.deleteData(that.attachFile, eNtity).then(async function (oData) {
+                  that.oUploadSet.removeItem(oHeaderItem);
+                  oHeaderItem ? oHeaderItem.destroy() : null;
+                  MessageBox.success("Delete File Successfully.");
+                  that.get_attacfile();
+                }).catch(function (oError) {
+                  console.log("oError", oError);
+                  MessageBox.success("Delete File Error.");
+                  that.get_attacfile();
+                });
       },
       get_attacfile: async function () {
         var that = this;
@@ -899,11 +962,14 @@ sap.ui.define([
           var Files = {};
   
           Files = { File };
-  
-          oModel.setData(Files);
-          oView.setModel(oModel, "md_att");
+          // oModel.setData(Files);
+          // oView.setModel(oModel, "md_att");
+          // console.log(          that.attachModel.getProperty("/"))
+          // that.attachModel.getProperty("/");
+          that.attachModel.setProperty("/",Files)
           Files = {};
         }).catch(function (oError) {
+          // that.get_attacfile();
           // Handle error
           console.log("oError", oError);
         });
