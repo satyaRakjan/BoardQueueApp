@@ -33,6 +33,7 @@
                 <Property Name="TransportGrpDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Trans Group Desc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ActionCode" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="ActionCode" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ActionCodeDes" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="ActionCodeDes." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="InspecType" Type="Edm.String" Nullable="false" MaxLength="1" sap:unicode="false" sap:label="Inspection Type Code" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="InspecTypeDes" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="InspecTypeDes." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <NavigationProperty Name="NavItem" Relationship="ZOB_RE_SRV.AssoItem" FromRole="FromRole_AssoItem" ToRole="ToRole_AssoItem"/>
             </EntityType>
@@ -77,14 +78,14 @@
                 </Key>
                 <Property Name="Description" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Language" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Language" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="Material" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Material" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="InspecType" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="InspecType" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Material" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Material" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="InspecType" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="InspecType" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
                 <Property Name="ActionCodeDes" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="ActionCodeDes." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="InspecTypeDes" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="InspecTypeDes." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="WasteNo" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Waste No" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="MatGroupDes" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Material Group Des." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Department" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Department From" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="Supplier" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Supplier" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Supplier" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Supplier" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
             </EntityType>
             <EntityType Name="PlantHelp" sap:content-version="1">
                 <Key>
@@ -162,11 +163,11 @@
                 <Property Name="Description" Type="Edm.String" Nullable="false" MaxLength="50" sap:unicode="false" sap:label="Inspection Type Desc" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <ComplexType Name="HeaderData">
+                <Property Name="Manifest" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Manifest No." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Plant" sap:creatable="false" sap:updatable="false"/>
                 <Property Name="Shipto" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Ship-to Party" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="Manifest" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Manifest No." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="InspecType" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Inspection Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="QueueType" Type="Edm.String" Nullable="false" MaxLength="2" sap:label="Queue Type" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
-                <Property Name="InspType" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Inspection Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="QueueDate" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Queue Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="QueueTime" Type="Edm.Time" Nullable="false" Precision="0" sap:label="Start Time" sap:creatable="false" sap:updatable="false"/>
                 <Property Name="QueueTimeTo" Type="Edm.Time" Nullable="false" Precision="0" sap:label="End Time" sap:creatable="false" sap:updatable="false"/>

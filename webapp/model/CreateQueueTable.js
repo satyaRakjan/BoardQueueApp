@@ -8,6 +8,7 @@ function (JSONModel, Device,) {
     const HeaderData = [
       {Name : "Plant",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:true,Label : "Plant",Description:"PlantName"},
       {Name : "QueueType",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:true,Label : "Queue Type",Description:"QueueTypeDesc"},
+      // {Name : "InspType",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:false,Label : "InspType",Description:false},
       {Name : "QueueDate",Type:"String",require:true,Field : "Date",Visible : true,ValueHelp:false,Label : "Queue Date",Description:false},
       {Name : "QueueTime",Type:"Time",require:true,Field : "Time",Visible : true,ValueHelp:false,Label : "Queue Time From",Description:false},
       {Name : "QueueTimeTo",Type:"Time",require:true,Field : "Time",Visible : true,ValueHelp:false,Label : "Queue Time To",Description:false},
@@ -187,24 +188,24 @@ function (JSONModel, Device,) {
     ]
 
       const QueueForm = [
-      { Label: "Company Code", Path: "CompanyCode",Name: "CompanyCode",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text",Data:false,Description:"CompanyName"},
-      { Label: "Queue Type", Path: "QueueType",Name: "QueueType",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text",Data:true,Description:"QueueTypeDesc"},
-      { Label: "Plant", Path: "Plant",Name: "Plant",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text",Data:true,Description:"PlantName"},
-      { Label: "Shipcond", Path: "Shipcond",Name: "Shipcond",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text",Data:true,Description:"ShipcondDesc"},
-      { Label: "Queue Date", Path: "QueueDate", Name: "QueueDate", Type: "Date", ValueHelp:false,Visible:true,require:true ,Field :"Date",Data:true,Description:false},
-      { Label: "เวลาถึงโรงงาน", Path: "QueueTime",Name: "QueueTime", Type: "Time", ValueHelp:false,Visible:true,require:true ,Field :"Time",Data:true,Description:false},
-      { Label: "เวลาถึงลูกค้า", Path: "QueueTimeTo",Name: "QueueTimeTo", Type: "Time", ValueHelp:false,Visible:true ,require:true,Field : "Time",Data:true,Description:false},
-      { Label: "รหัสคู่ค้า", Path: "Supplier",Name: "Supplier",Type:"String", ValueHelp:true,Visible:true,require:true ,Field : "Text",Data:true,Description:"SupplierName"},
-      { Label: "รหัสคู่ค้า", Path: "Customer",Name: "Customer",Type:"String", ValueHelp:true,Visible:true ,require:true,Field : "Text",Data:true,Description:"CustomerName"},
-      { Label: "Depart From", Path: "DepartFrom",Name: "DepartFrom",Type:"String", ValueHelp:true,Visible:true,require:true ,Field : "Text",Data:true,Description:false},
-      { Label: "Depart To", Path: "DepartTo",Name: "DepartTo",Type:"String", ValueHelp:true,Visible:true ,require:true,Field : "Text",Data:true,Description:false},
-      { Label: "ทะเบียนรถ", Path: "VehicleName", Name: "VehicleName",Type:"String", ValueHelp:false,Visible:true,require:true,Field : "Text" ,Data:true,Description:false },
-      { Label: "พนักงานขับรถ", Path: "Agent", Name: "Agent",Type:"String", ValueHelp:false,Visible:true,require:true,Field : "Text" ,Data:true,Description:false },
+      { Label: "Company Code", Path: "CompanyCode",Name: "CompanyCode",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text",Data:false,Description:"CompanyName",Edited:true},
+      { Label: "Queue Type", Path: "QueueType",Name: "QueueType",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text",Data:true,Description:"QueueTypeDesc",Edited:true},
+      { Label: "Plant", Path: "Plant",Name: "Plant",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text",Data:true,Description:"PlantName",Edited:true},
+      { Label: "Shipcond", Path: "Shipcond",Name: "Shipcond",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text",Data:true,Description:"ShipcondDesc",Edited:true},
+      { Label: "Queue Date", Path: "QueueDate", Name: "QueueDate", Type: "Date", ValueHelp:false,Visible:true,require:true ,Field :"Date",Data:true,Description:false,Edited:true},
+      { Label: "เวลาถึงโรงงาน", Path: "QueueTime",Name: "QueueTime", Type: "Time", ValueHelp:false,Visible:true,require:true ,Field :"Time",Data:true,Description:false,Edited:true},
+      { Label: "เวลาถึงลูกค้า", Path: "QueueTimeTo",Name: "QueueTimeTo", Type: "Time", ValueHelp:false,Visible:true ,require:true,Field : "Time",Data:true,Description:false,Edited:true},
+      { Label: "รหัสคู่ค้า", Path: "Supplier",Name: "Supplier",Type:"String", ValueHelp:true,Visible:true,require:true ,Field : "Text",Data:true,Description:"SupplierName",Edited:true},
+      { Label: "รหัสคู่ค้า", Path: "Customer",Name: "Customer",Type:"String", ValueHelp:true,Visible:true ,require:true,Field : "Text",Data:true,Description:"CustomerName",Edited:true},
+      { Label: "Depart From", Path: "DepartFrom",Name: "DepartFrom",Type:"String", ValueHelp:true,Visible:true,require:true ,Field : "Text",Data:true,Description:false,Edited:true},
+      { Label: "Depart To", Path: "DepartTo",Name: "DepartTo",Type:"String", ValueHelp:true,Visible:true ,require:true,Field : "Text",Data:true,Description:false,Edited:true},
+      { Label: "ทะเบียนรถ", Path: "VehicleName", Name: "VehicleName",Type:"String", ValueHelp:false,Visible:true,require:true,Field : "Text" ,Data:true,Description:false ,Edited:true},
+      { Label: "พนักงานขับรถ", Path: "Agent", Name: "Agent",Type:"String", ValueHelp:false,Visible:true,require:true,Field : "Text" ,Data:true,Description:false ,Edited:true},
 
       // {Name : "InspecType",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "InspecType",Description:false},
-      { Label: "ประเภทแผนตรวจ", Path: "InspType", Name: "InspType",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text" ,Data:false,Description:"InspecTypeDes" },
+      { Label: "ประเภทแผนตรวจ", Path: "InspecType", Name: "InspecType",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text" ,Data:false,Description:"InspecTypeDes",Edited:true },
 
-      { Label: "หมายเหตุ", Path: "Remark", Name: "Remark",Type:"String", ValueHelp:false,Visible:true,require:false,Field : "LongText" ,Data:true,Description:false}
+      { Label: "หมายเหตุ", Path: "Remark", Name: "Remark",Type:"String", ValueHelp:false,Visible:true,require:false,Field : "LongText" ,Data:true,Description:false,Edited:true}
     ]
 
     const QueueTable = [

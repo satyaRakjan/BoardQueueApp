@@ -52,6 +52,7 @@
 			<ui:Table id="createQueueToolTable"
 				selectionMode="MultiToggle"
 				paste="onPaste"
+				rowActionCount="1"
 				ariaLabelledBy="title">
 				<ui:extension>
 					<OverflowToolbar id="_IDGenOverflowToolbar" style="Clear">

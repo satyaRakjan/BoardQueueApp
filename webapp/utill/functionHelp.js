@@ -208,6 +208,9 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
                 { Label: "MatGroupDes", FieldName: "MatGroupDes", Type: "Text", Key: "", DescKey: '', Filter: "X" },    
                 { Label: "WasteNo", FieldName: "WasteNo", Type: "Text", Key: "", DescKey: '', Filter: "X" },    
                 { Label: "ActionCodeDes", FieldName: "ActionCodeDes", Type: "Text", Key: "", DescKey: '', Filter: "X" },  
+                { Label: "InspecTypeDes", FieldName: "InspecTypeDes", Type: "Text", Key: "", DescKey: '', Filter: "X" },  
+                // { Label: "InspecType", FieldName: "InspecType", Type: "Text", Key: "", DescKey: '', Filter: "X" },  
+                { Label: "Department", FieldName: "Department", Type: "Text", Key: "", DescKey: '', Filter: "X" },  
                 { Label: "Supplier", FieldName: "Supplier", Type: "Text", Key: "", DescKey: '', Filter: "X" },      
                 ];
                  break;
@@ -237,7 +240,7 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
                     ];
                 break;
 
-                case "InspType":
+                case "InspecType":
                 result.title = "Inspec Type";
                 result.vPath_f4 = "/InspecHelpSet";
                 result.aCol = [{ Label: "Description", FieldName: "Description", Type: "Text", Key: "", DescKey: '', Filter: "X" },
@@ -485,11 +488,12 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
                         oTable.setModel(oJSONModel, "MD_F4");
                     }
                     var oJsModelF4 = oTable.getModel("MD_F4");
-    
+                    console.log(oFilters_Odata)
                     // oFilters.push(new Filter("Plant", FilterOperator.EQ, data.Plant));
                     oModel.read(vPath_f4, {
                         filters: oFilters_Odata,
                         success: function (oData, oResponse) {
+                            console.log(oData)
                             // resolve(oData);
                             oJsModelF4.setProperty("/itemf4", oData.results);
                             oJsModelF4.refresh(true);
