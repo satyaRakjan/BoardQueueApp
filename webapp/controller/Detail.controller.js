@@ -115,13 +115,30 @@ sap.ui.define([
         console.log(oStoredUser)
         this.ViewModel.setProperty("/Detail", oStoredUser);
         this.ViewModel.setProperty("/EditData", {...oStoredUser});
-       
+        let variantSelect = this.variantTable.getSelectionKey();
+     
+
         this.ViewBtn.setVisible(false);
         this.EditBtn.setVisible(true);
         this.UndoBtn.setVisible(false);
         this.SaveBtn.setVisible(false);
+        this.TableType = "View";
         this.bidingForm("View");
-        this.bidingTable("View");
+        let getColumns ;
+        if (variantSelect === "*standard*") {
+          const filteredColumnData =  this.structureList.QueueTable.filter(item => item.Visible === true);
+
+          getColumns =  {
+            columns:filteredColumnData,
+            sort:filteredColumnData,
+            group:filteredColumnData,
+          }
+        } else {
+          let PersistencyKey = this.variantTable.getPersistencyKey();
+          getColumns =this.variantTable._getVariantById(variantSelect).getContent()[PersistencyKey].getColumns;
+        }
+
+        this.bidingTable(this.TableType,getColumns);
         
         var filter = [new sap.ui.model.Filter("Queue", FilterOperator.EQ, oStoredUser.Queue)]
         var getOdata =   this.fetchOdata("QueueHeaderSet","NavItem",filter);
@@ -295,10 +312,10 @@ sap.ui.define([
         
       },
       bidingTable: function(sType,sCol){
+        console.log(sCol)
         var that = this;
         that.oTable.removeAllColumns();
-        const filteredColumnData =  that.structureList.QueueTable.filter(item => item.Visible === true);
-        filteredColumnData.forEach(item => {
+        sCol.columns.forEach(item => {
           var setTemplate,viewTemplate,editTemplate,setPath,setPathEdit;
 
           var  oColumn = new sap.ui.table.Column({
@@ -362,7 +379,48 @@ sap.ui.define([
       
         });
 
+        let groupedObject = sCol.group.find(function (obj) {
+          return  obj.grouped && obj.grouped === true;
+        });
+        // let setArrayName = ["Queue"];
+        if(groupedObject){
+          // console.log(this.ViewModel.getProperty("/ItemList"))
+          var getArr = [
+            ...this.ViewModel.getProperty("/ItemList"),
+          ];
+
+          var result = [];
+          Object.entries(getArr).forEach(([key, value]) => {
+            var existingGroup = result.find(function (group) {
+              return group[groupedObject.name] === value[groupedObject.name];
+            });
+            if (existingGroup) {
+              existingGroup.Node.push(value);
+            } else {
+              result.push({
+                [groupedObject.name]: value[groupedObject.name],
+                Node: [value],
+              });
+            }
+          }); 
+          that.ViewModel.setProperty("/ComponentTemp", result),
+          that.oTable.setUseGroupMode(true);
+          that.oTable.setGroupHeaderProperty([groupedObject.name]);
+          that.oTable.bindAggregation(
+            "rows",
+            {
+              path: "Detail>/ComponentTemp",
+              parameters: { arrayNames: ["Node"] },
+            },
+            true
+          );
+
+
+          
+        }else{
+          
         if(sType === "View"){
+          
           that.oTable.bindAggregation(
             "rows",
             {
@@ -381,6 +439,23 @@ sap.ui.define([
             true
           );
         }
+        }
+
+        let setSorter = [];
+        Object.entries(sCol.sort).forEach(([key, val]) => {
+          if(val.sorted && val.sorted === true){
+            setSorter.push(new sap.ui.model.Sorter(val.name, val.descending));
+          }
+        });
+
+        var oBinding = that.oTable.getBinding("rows");
+        oBinding.sort(setSorter);
+        // oModel.refresh(true);
+
+
+        // console.log(groupedObject)
+
+        
 
       
 
@@ -505,12 +580,46 @@ sap.ui.define([
   
                 });
       },
+      helpMapColumn:function(){
+        var that = this;
+        var findaColumnsData = [];
+        this.oTable.getColumns().forEach((oColumn, index) => {
+          let filteredColumnData =  that.structureList.QueueTable.find(item => item.Name === oColumn.getName());
+          var setColumn = new Object({
+            label: filteredColumnData.Label,
+            visible: filteredColumnData.Visible,
+            name: filteredColumnData.Name,
+            Label: filteredColumnData.Label,
+            Name: filteredColumnData.Name,
+            Data:filteredColumnData.Data,
+            Edited:filteredColumnData.Edited,
+            Type:filteredColumnData.Type,
+            require: filteredColumnData.require,
+            valueHelp: filteredColumnData.valueHelp,
+            Visible:  oColumn.getVisible(),
+            sorted: oColumn.getSorted(),
+            descending:  oColumn.getSortOrder() == "Descending" ? true : false,
+            grouped: oColumn.getGrouped(),
+          });
+          findaColumnsData.push(setColumn);
+        });
+        var ColumnObject = {
+          columns: findaColumnsData,
+          sort: findaColumnsData,
+          group: findaColumnsData,
+        };
+
+        return ColumnObject;
+      },
+
       onEditPress: function(oEvent){
         let oControl = oEvent.getSource();
         let getName = oControl.getText();
+        this.TableType = getName;
         var that = this;
-        
-          console.log(getName)
+        let getColumns = this.helpMapColumn();
+        // const filteredColumnData =  that.structureList.QueueTable.filter(item => item.Visible === true);
+
 
         switch (getName) {
           case "View":
@@ -519,7 +628,7 @@ sap.ui.define([
             this.UndoBtn.setVisible(false);
             this.SaveBtn.setVisible(false);
             this.bidingForm(getName);
-            this.bidingTable(getName);
+            this.bidingTable(getName,getColumns);
 
             
               break;
@@ -529,7 +638,7 @@ sap.ui.define([
             this.UndoBtn.setVisible(true);
             this.SaveBtn.setVisible(true);
             this.bidingForm(getName);
-            this.bidingTable(getName);
+            this.bidingTable(getName,getColumns);
 
               break;
   
@@ -1031,42 +1140,21 @@ sap.ui.define([
       },
       openPersoDialog: function (oEvt) {
 
-   
-        var findaColumnsData = [];
-        this.oTable.getColumns().forEach((oColumn, index) => {
-          var setColumn = new Object();
-          console.log(oColumn)
-          setColumn.label = oColumn.getLabel().getText();
-          setColumn.visible = oColumn.getVisible();
-          setColumn.sorted = oColumn.getSorted();
-          setColumn.descending =
-            oColumn.getSortOrder() == "Descending" ? true : false;
-          setColumn.grouped = oColumn.getGrouped();
-          setColumn.valueID = oColumn.getName();
-          setColumn.name = oColumn.getName();
+        let getColumns = this.helpMapColumn();
 
-          if (oColumn.getTemplate().getBindingInfo("unit")) {
-            setColumn.unit = true;
-            setColumn.unitPath = oColumn
-              .getTemplate()
-              .getBindingInfo("unit").parts[0];
-          } else {
-            setColumn.unit = false;
-          }
-
-          findaColumnsData.push(setColumn);
-        });
-        console.log(findaColumnsData)
-        var ColumnObject = {
-          columns: findaColumnsData,
-          sort: findaColumnsData,
-          group: findaColumnsData,
-        };
-
-        this._registerForP13n(ColumnObject);
+        this._registerForP13n(getColumns);
 
         var oView = this.getView();
         var oPopup = oView.byId("p13nPopup");
+        var oGroupPanel = oView.byId("groupPanel");
+
+        if(this.TableType === "Edit"){
+
+          oGroupPanel.setQueryLimit(0);
+        }else{
+          oGroupPanel.setQueryLimit(1);
+
+        }
         if (!this._bIsOpen) {
           this._setInitialData();
           this._bIsOpen = true;
@@ -1076,73 +1164,88 @@ sap.ui.define([
 
         oPopup.open(oEvt.getSource());
       },
-      getColumn: function(oEvt){
-
-      },
+  
       onCloseP13n: function (oEvt) {
-        var slectTabBar = this.getView().byId("IconTabBar");
-        var getKey = slectTabBar.getSelectedKey();
-        // var getTable = this._getTable(getKey);
+        // var slectTabBar = this.getView().byId("IconTabBar");
+        // var getKey = slectTabBar.getSelectedKey();
 
         var sReason = oEvt.getParameter("reason");
         var oView = this.getView();
         if (sReason == "Ok") {
+     
           var oP13nState = {
             columns: oView.byId("columnsPanel").getP13nData(),
             sort: oView.byId("sortPanel").getP13nData(),
             group: oView.byId("groupPanel").getP13nData(),
           };
+          console.log(oP13nState)
           this.handleVaraintModification();
+          this.bidingTable(this.TableType,oP13nState);
+
           // this.bidingIconTab(getKey, oP13nState);
         } else {
         }
       },
       onVariantFetchData: function (sTable) {
         const aColumnsData = [];
-        var getGroup;
-        if (this.oTable.getGroupHeaderProperty() && this.oTable.getUseGroupMode()) {
-          getGroup = getTable.getGroupHeaderProperty();
-        }
-        this.oTable.getColumns().forEach((oColumn, index) => {
-          var setColumn = new Object();
-          setColumn.label = oColumn.getLabel().getText();
-          setColumn.visible = oColumn.getVisible();
-          setColumn.valueID = oColumn.getName();
-          setColumn.name = oColumn.getName();
-          setColumn.descending = oColumn.getSortOrder() == "Descending" ? true : false;
+        // var getGroup;
+        // if (this.oTable.getGroupHeaderProperty() && this.oTable.getUseGroupMode()) {
+        //   getGroup = getTable.getGroupHeaderProperty();
+        // }
+        // this.oTable.getColumns().forEach((oColumn, index) => {
+        //   var setColumn = new Object();
+        //   setColumn.label = oColumn.getLabel().getText();
+        //   setColumn.visible = oColumn.getVisible();
+        //   setColumn.valueID = oColumn.getName();
+        //   setColumn.name = oColumn.getName();
+        //   setColumn.descending = oColumn.getSortOrder() == "Descending" ? true : false;
 
-          if (getGroup && getGroup === oColumn.getName()) {
-            setColumn.grouped = true;
-          } else {
-            setColumn.grouped = false;
-          }
+        //   if (getGroup && getGroup === oColumn.getName()) {
+        //     setColumn.grouped = true;
+        //   } else {
+        //     setColumn.grouped = false;
+        //   }
 
 
-          if (oColumn.getTemplate().getBindingInfo("unit")) {
+        //   if (oColumn.getTemplate().getBindingInfo("unit")) {
 
-            setColumn.unit = true;
-            setColumn.unitPath = oColumn
-              .getTemplate()
-              .getBindingInfo("unit").parts[0];
-          } else {
-            setColumn.unit = false;
-          }
-          aColumnsData.push(setColumn);
-        });
-
+        //     setColumn.unit = true;
+        //     setColumn.unitPath = oColumn
+        //       .getTemplate()
+        //       .getBindingInfo("unit").parts[0];
+        //   } else {
+        //     setColumn.unit = false;
+        //   }
+        //   aColumnsData.push(setColumn);
+        // });
+        let getColumns = this.helpMapColumn();
         return {
-          ColumnsVal: {
-            columns: aColumnsData,
-            sort: aColumnsData,
-            group: aColumnsData,
-          },
+          getColumns
+          // ColumnsVal: {
+          //   columns: aColumnsData,
+          //   sort: aColumnsData,
+          //   group: aColumnsData,
+          // },
         };
       },
 
       onVariantApplyData: function (oData) {
 
-        const aColumns = oData.ColumnsVal;
+        let aColumns = oData.getColumns;
 
+        console.log(oData.getColumns.columns)
+        if(oData.getColumns.columns.length === 0){
+          let setData = this.structureList.QueueTable.filter(item => item.Visible === true);
+          aColumns = {
+            columns: setData,
+            sort: setData,
+            group: setData,
+          };
+        }else{
+           aColumns = oData.getColumns;
+
+        }
+        this.bidingTable(this.TableType,aColumns);
         // if (aColumns.columns.length == 0) {
         //   this.bidingIconTab("All", "Init");
         // } else {

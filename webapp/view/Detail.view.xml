@@ -134,7 +134,7 @@
 			<f:DynamicPageHeader id="_IDGenDynamicPageHeader2" pinnable="true">
 				<HeaderContainer class="sapUiSmallMarginBottom" id="headerContainer2"
 					scrollStep="200" showDividers="false">
-					<p13n:Popup id="p13nPopup" title="My Custom View Settings" close="onCloseP13n"
+					<p13n:Popup id="p13nPopup" title="Settings" close="onCloseP13n"
 						warningText="Are you sure?">
 						<p13n:panels>
 							<p13n:SelectionPanel id="columnsPanel" title="Columns"

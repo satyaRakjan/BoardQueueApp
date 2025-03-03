@@ -174,19 +174,24 @@ sap.ui.define([
               var oFilters = [];
               let getQeueuType =  that.QueueModel.getProperty("/Header/Data/QueueType");
               let getInspecType =  that.QueueModel.getProperty("/Header/InspecType");
+              let getSupplier = that.QueueModel.getProperty("/Header/Data/Supplier");
+              let getCustomer= that.QueueModel.getProperty("/Header/Data/Supplier");
               switch (sName) {
                 case "Material":
 
 
                   if(getQeueuType === "1"){
-                    oFilters.push(new Filter("Supplier", FilterOperator.EQ, that.QueueModel.getProperty("/Header/Data/Supplier")));
+                    if(getSupplier && getSupplier.length > 0){
+                      oFilters.push(new Filter("Supplier", FilterOperator.EQ, getSupplier));
+                    }
                   }else if(getQeueuType === "2"){
-                    oFilters.push(new Filter("Supplier", FilterOperator.EQ, that.QueueModel.getProperty("/Header/Data/Customer")));
+                    if(getCustomer && getCustomer.length > 0){
+                      oFilters.push(new Filter("Supplier", FilterOperator.EQ, getCustomer));
+                    }
                   }
 
                   if(getInspecType && getInspecType.length > 0){
                     oFilters.push(new Filter("InspecType", FilterOperator.EQ, getInspecType));
-
                   }
 
 
@@ -197,21 +202,27 @@ sap.ui.define([
       
                   break;
                 case "DepartFrom":
-                  case "DepartTo":
-                      
-
+                case "DepartTo":
                     oFilters.push(new Filter("CompanyCode", FilterOperator.EQ,that.QueueModel.getProperty("/Header/CompanyCode")));
-        
                   break;
                 case "InspecType":
                   if(getInspecType && getInspecType.length > 0){
                     oFilters.push(new Filter("InspecType", FilterOperator.EQ, getInspecType));
-
                   }      
                   break;
+
+                case "Supplier":
+                  if(getSupplier && getSupplier.length > 0){
+                    oFilters.push(new Filter("Supplier", FilterOperator.EQ, getSupplier));
+                  }
+                  break; 
+                case "Customer":
+                  if(getInspecType && getInspecType.length > 0){
+                    oFilters.push(new Filter("InspecType", FilterOperator.EQ, getInspecType));
+                  }                    
+                  break;
     
-             
-                  
+          
       
                 default:
                   break;
@@ -277,7 +288,26 @@ sap.ui.define([
                              that.QueueModel.setProperty(path+"/ActionCodeDes",data_f4.ActionCodeDes)
                              that.QueueModel.setProperty(path+"/WasteNo",data_f4.WasteNo)
                              that.QueueModel.setProperty(path+"/MatGroupDes",data_f4.MatGroupDes)
+                              console.log(getQeueuType)
+                             if(getQeueuType === "1"){
+                              that.QueueModel.setProperty("/Header/Data/Supplier",data_f4.Supplier);
+                              // that.QueueModel.setProperty("/Header/SupplierName",data_f4.Name);
+                             oEvent.getSource().setValue(data_f4.Supplier);
+                            }else if(getQeueuType === "2"){
+                              that.QueueModel.setProperty("/Header/Data/Customer",data_f4.Supplier);
+
+                              // that.QueueModel.setProperty("/Header/CustomerName",data_f4.Name);
+
                             }
+          
+                            if(getInspecType && getInspecType.length > 0){
+                              oFilters.push(new Filter("InspecType", FilterOperator.EQ, getInspecType));
+          
+                            }
+          
+                            }
+
+
                             
 
                               oEvent.getSource().setValue(data_f4.Material);
@@ -448,7 +478,11 @@ sap.ui.define([
                           showValueHelp : true,
                           valueHelpOnly:true,
                           valueHelpRequest: that.onValueRequest.bind(that),
-                          showClearIcon:true
+                          showClearIcon:true,
+                          enabled:  {
+                            parts: [{path:"CreateQueue>/Header/InspecType"}],
+                            formatter: that.formatEnable.bind(that)
+                          }
                         });
   
                         setVisible = {
@@ -465,7 +499,11 @@ sap.ui.define([
                           showValueHelp : true,
                           valueHelpOnly:true,
                           valueHelpRequest: that.onValueRequest.bind(that),
-                          showClearIcon:true
+                          showClearIcon:true,
+                          enabled:  {
+                            parts: [{path:"CreateQueue>/Header/InspecType"}],
+                            formatter: that.formatEnable.bind(that)
+                          }
                         });
   
   
@@ -831,63 +869,42 @@ sap.ui.define([
      
     },
     _onAddItemQueue : function(){
-    //  var QueueModel = this.CreateQueueView.getModel("CreateQueue");
-     var QueueList = this.QueueModel.getProperty("/CreateQueueList");
-    //  const filteredArray = this.structureList.CreateQueueTable;
-
-    // .filter((obj) => obj.Visible === true)
+    let getQeueuType =  this.QueueModel.getProperty("/Header/Data/QueueType");
+    if(getQeueuType && getQeueuType.length > 0){
+      var QueueList = this.QueueModel.getProperty("/CreateQueueList");
   
-    const getDefaultValue = (type) => {
-      switch (type) {
-          case "String": return "";
-          case "Decimal": return "0";
-          case "Boolean": return false;
-          case "Time": return {ms:0,__edmType:"Edm.Time"};
-          default: return null; // Default case for unknown types
-      }
-    };
-
-    
-
-    var QueueData   = this.structureList.CreateQueueList.reduce((acc, field) => {
-      acc[field.Name] = getDefaultValue(field.Type);
-      return acc;
-    }, {});
-    var  QueueHeader  = this.structureList.QueueItem.reduce((acc, field) => {
-      acc[field.Name] = getDefaultValue(field.Type);
-      return acc;
-    }, {});
-
-    QueueHeader["Data"] = QueueData;
-    //  const CreateValues = filteredArray.reduce((acc, item) => {
-    //   let defaultValue;
-    //   switch (item.Type) {
-    //     case "String":
-    //       defaultValue = "";
-    //       break;
-    //     case "Decimal":
-    //       defaultValue = 0;
-    //       break;
-    //     case "Date":
-    //       defaultValue = "0000-00-00"; // or use new Date() if you need a default date
-    //       break;
-    //     case "Time":
-    //       defaultValue = {
-    //         ms:null,
-    //         __edmType: "Edm.Time"
-    //       }; // or use new Date() if you need a default date
-    //       break;
-    //     default:
-    //       defaultValue = "";
-    //   }
-    //   acc[item.Name] = defaultValue;
-    //   return acc;
-    // }, {});
-      console.log(QueueHeader)
-      // CreateValues["PurDoc"] = "0000000000";
-     QueueList.push(QueueHeader);
-     this.QueueModel.refresh(true)
-
+  
+      const getDefaultValue = (type) => {
+        switch (type) {
+            case "String": return "";
+            case "Decimal": return "0";
+            case "Boolean": return false;
+            case "Time": return {ms:0,__edmType:"Edm.Time"};
+            default: return null; // Default case for unknown types
+        }
+      };
+  
+      
+  
+      var QueueData   = this.structureList.CreateQueueList.reduce((acc, field) => {
+        acc[field.Name] = getDefaultValue(field.Type);
+        return acc;
+      }, {});
+      var  QueueHeader  = this.structureList.QueueItem.reduce((acc, field) => {
+        acc[field.Name] = getDefaultValue(field.Type);
+        return acc;
+      }, {});
+  
+      QueueHeader["Data"] = QueueData;
+  
+        console.log(QueueHeader)
+       QueueList.push(QueueHeader);
+       this.QueueModel.refresh(true)
+  
+    }else{
+      MessageBox.warning("โปรดเลือก Queue Type ก่อน");
+    }
+ 
  
    },
     fetchOdata: function (EntityName, oExpand, oFilter) {
