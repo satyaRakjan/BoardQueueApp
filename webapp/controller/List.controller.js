@@ -19,23 +19,33 @@ sap.ui.define([
   "use strict";
   var sResponsivePaddingClasses = "sapUiResponsivePadding--header sapUiResponsivePadding--content sapUiResponsivePadding--footer";
   var md_jsmodel = "jsModel";
+
+  var oLink = new sap.m.Link({
+		text: "Show more information",
+		href: "http://sap.com",
+		target: "_blank"
+	});
+
+	var oMessageTemplate = new sap.m.MessageItem({
+		type: '{List>type}',
+		title: '{List>title}',
+		description: '{List>description}',
+		subtitle: '{List>subtitle}',
+		counter: '{List>counter}',
+		groupName: '{List>group}',
+		// link: oLink
+	});
+
   return Controller.extend("zobre.controller.List", {
 
       onInit() {
           this._oDataModel = this.getOwnerComponent().getModel("ZOBRE");
           this.structureList =  this.getOwnerComponent().getModel("structureList"); 
-          // this.toolBarList = this.getOwnerComponent().getModel("structureList"); 
-          // var dataModel = this.getOwnerComponent().getModel("UsedList");
-          console.log(this.structureList.ToolBarList)
-
-      //  var QList = this.getView().setModel(dataModel, "DataModel");
-      //  debugger
-      //  console.log( this.getView().getModel("DataModel"))
+          var that = this;
+     
           this.oTable = this.getView().byId("TableList");
-          // this.oFilterBar = this.getView().byId("ListFilter");
           this.oFilterBar = this.getView().byId("smartFilterBar");
 
-          // this.oSmartVariantManagement = this.getView().byId("VariantList");
           this._BidingFilter();
 
           this.createDialog();
@@ -43,19 +53,22 @@ sap.ui.define([
           this.oRouter = this.getOwnerComponent().getRouter();
           this.oRouter.attachRouteMatched(this.onRouteMatched, this);
           this.oRouter.attachBeforeRouteMatched(this.onBeforeRouteMatched, this);
-          // dataModel.getData()
       
           var JsModel = this.getView().getModel(md_jsmodel);
           if (!JsModel) {
               var oJSONModel = new JSONModel();
               this.getView().setModel(oJSONModel, md_jsmodel);
           }
+
           var oModel = new JSONModel({
-            QueueList:""
+            QueueList:"",
+            MessageList:[],
           });
           this.getView().setModel(oModel, "List");
           this._BidingView();
-          this.refreshModel([])
+          this.refreshModel([]);
+
+   
    
 
 
@@ -409,6 +422,93 @@ sap.ui.define([
         setVisible = false;
       }
       return setVisible;
+    },
+    onRowPress: function (oEvent) {
+      var oModel = this.getView().getModel("List");
+      var oCell = oEvent.getSource().getBindingContext("List");
+      var PO, sDate, ComponentTemp, setOrigin;
+      console.log(oCell.getProperty("Queue"))
+      SessionStorageHelper.setItem("DetialObject", oCell.getObject());
+      this.oRouter.navTo("RouteDetail", {
+        layout: fioriLibrary.LayoutType.TwoColumnsMidExpanded,
+        PO: oCell.getProperty("Queue"),
+      });
+    },
+    onPressConfirmQueue: async  function(oEvent){
+     let getItemSelects = this.oTable.getSelectedItems();
+     let QueueList = [];
+     let MessageList = [];
+      var that = this;
+     if(getItemSelects.length > 0){
+      MessageBox.confirm("คุณแน่ใจที่ Confirm Queue นี้ ?", {
+        title: "Confirm",
+        actions: [sap.m.MessageBox.Action.OK, sap.m.MessageBox.Action.CLOSE],
+        onClose: async function (sAction) {
+            if (sAction === "OK") {
+              that.oTable.setBusy(true);
+
+              getItemSelects.forEach(item => {  
+                let getObject = item.getBindingContext("List").getObject();
+                let PostConfirm = that.createOdata("ConfirmQueueSet", {Queue: getObject.Queue,CompanyCode: getObject.CompanyCode});
+                QueueList.push(PostConfirm);
+              });
+              
+              try {
+                let results = await Promise.all(QueueList);
+                console.log("All OData calls completed successfully:", results);
+                results.forEach(item => {
+                  let message = {
+                  type: that.mapMessageType(item["Return"].Type),
+                  title:  "Queue "+item.Queue,
+                  description:item["Return"].Message,
+                  subtitle: item["Return"].Message,
+                  group: "CompanyCode "+item.CompanyCode
+                  };
+
+                  MessageList.push(message);
+                
+                });
+    
+                that.ViewModel.setProperty("/MessageList", MessageList);
+                
+                that.oTable.setBusy(false);
+              } catch (error) {
+                that.oTable.setBusy(false);
+                  console.error("At least one OData call failed:", error);
+                  that.ViewModel.setProperty("/MessageList", []);
+              }
+        
+             
+            } else {
+
+
+            }
+        },
+        emphasizedAction: "OK",
+        styleClass: sResponsivePaddingClasses,
+        dependentOn: this.getView()
+    });
+
+
+
+
+     
+ 
+
+     }else{ 
+
+     }
+      
+      // oEvent
+    },
+     mapMessageType:function(sapType) {
+      const typeMap = {
+          "S": "Success",
+          "E": "Error",
+          "W": "Warning",
+          "I": "Information"
+      };
+      return typeMap[sapType] || "None"; // Default to 'None' if unknown type
     },
     onPressCreateQueue: function(oEvent){
       const getDefaultValue = (type) => {
@@ -937,30 +1037,22 @@ sap.ui.define([
         });
       });
     },
-    createOdata: function (EntityName, oVal) {
+    createOdata:async function (EntityName, oVal) {
       var that = this;
       var result ;
     
 
 
-      return new Promise(function (resolve, reject) {
+      return await new Promise(function (resolve, reject) {
         that._oDataModel.create("/" + EntityName, oVal, {
           success: (oData, response) => {
             console.log(response)
             if (response) {
-              // if (response.headers["sap-message"]) {
-              //   msg = JSON.parse(response.headers["sap-message"]);
-              // }
+    
             }
-            // result = { val: oData, msg: msg };
             resolve(oData);
           },
           error: (oError, response) => {
-            // if (response) {
-            //   msg = JSON.parse(response.headers["sap-message"]);
-            // }
-            // result = { val: oError, msg: msg };
-
             reject(oError);
           },
         });
@@ -1031,7 +1123,7 @@ sap.ui.define([
                     customControl: new sap.m.DynamicDateRange({
                         id: field.Name + "_DynamicDate",
                         name: field.Name,
-                        // value: { operator: "DATE", values: [new Date("2024", "05", "14")] },
+                        value: { operator: "DATE", values: [new Date()] },
                         standardOptions: [
                             "DATE", "TODAY", "YESTERDAY", "TOMORROW", "DATERANGE",
                             "THISWEEK", "LASTWEEK", "NEXTWEEK", "THISMONTH",
@@ -1443,6 +1535,130 @@ sap.ui.define([
     }
 
 },
+handleMessageViewPress: function (oEvent) {
+  var oBackButton = new sap.m.Button({
+    icon: sap.ui.core.IconPool.getIconURI("nav-back"),
+    visible: false,
+    press: function () {
+      that.oMessageView.navigateBack();
+      this.setVisible(false);
+    }
+  });
+
+  this.oMessageView = new sap.m.MessageView({
+      showDetailsPageHeader: false,
+      itemSelect: function () {
+        oBackButton.setVisible(true);
+      },
+      items: {
+        path: 'List>/MessageList',
+        template: oMessageTemplate
+      },
+      groupItems: true
+    });
+
+  this.getView().addDependent(this.oMessageView);
+
+  this.oDialog = new sap.m.Dialog({
+    content: this.oMessageView,
+    contentHeight: "50%",
+    contentWidth: "50%",
+    endButton: new sap.m.Button({
+      text: "Close",
+      press: function() {
+        this.getParent().close();
+      }
+    }),
+    customHeader: new sap.m.Bar({
+      contentLeft: [oBackButton],
+      contentMiddle: [
+        new sap.m.Text({text: "Message"})
+      ]
+    }),
+    verticalScrolling: false
+  });
+
+
+  this.oMessageView.navigateBack();
+  this.oDialog.open();
+
+
+},
+onPressClearMessages: function () {
+  this.getView().getModel("List").setProperty("/MessageList", []);
+},
+buttonIconFormatter: function () {
+  let sIcon;
+  let aMessages = this.getView().getModel("List").getProperty("/MessageList");
+  console.log(aMessages);
+  aMessages.forEach(function (sMessage) {
+    switch (sMessage.type) {
+      case "Error":
+        sIcon = "sap-icon://message-error";
+        break;
+      case "Warning":
+        sIcon = sIcon !== "sap-icon://message-error" ? "sap-icon://message-warning" : sIcon;
+        break;
+      case "Success":
+        sIcon = sIcon !== "sap-icon://message-error" && sIcon !== "sap-icon://message-warning" ? "sap-icon://message-success" : sIcon;
+        break;
+      default:
+        sIcon = !sIcon ? "sap-icon://message-information" : sIcon;
+        break;
+    }
+  });
+
+  return sIcon;
+  },
+  buttonTypeFormatter: function () {
+    var sHighestSeverityIcon;
+    var aMessages = this.getView().getModel("List").getProperty("/MessageList");
+
+    aMessages.forEach(function (sMessage) {
+
+      switch (sMessage.type) {
+        case "Error":
+          sHighestSeverityIcon = "Negative";
+          break;
+        case "Warning":
+          sHighestSeverityIcon = sHighestSeverityIcon !== "Negative" ? "Critical" : sHighestSeverityIcon;
+          break;
+        case "Success":
+          sHighestSeverityIcon = sHighestSeverityIcon !== "Negative" && sHighestSeverityIcon !== "Critical" ?  "Success" : sHighestSeverityIcon;
+          break;
+        default:
+          sHighestSeverityIcon = !sHighestSeverityIcon ? "Neutral" : sHighestSeverityIcon;
+          break;
+      }
+    });
+
+    return sHighestSeverityIcon;
+  },
+
+  highestSeverityMessages: function () {
+    var sHighestSeverityIconType = this.buttonTypeFormatter();
+    var sHighestSeverityMessageType;
+
+    switch (sHighestSeverityIconType) {
+      case "Negative":
+        sHighestSeverityMessageType = "Error";
+        break;
+      case "Critical":
+        sHighestSeverityMessageType = "Warning";
+        break;
+      case "Success":
+        sHighestSeverityMessageType = "Success";
+        break;
+      default:
+        sHighestSeverityMessageType = !sHighestSeverityMessageType ? "Information" : sHighestSeverityMessageType;
+        break;
+    }
+
+    return this.getView().getModel("List").getProperty("/MessageList").reduce(function(iNumberOfMessages, oMessageItem) {
+      return oMessageItem.type === sHighestSeverityMessageType ? ++iNumberOfMessages : iNumberOfMessages;
+    }, 0);
+  },
+
 
 
  

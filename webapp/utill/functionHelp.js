@@ -211,7 +211,7 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
                 { Label: "InspecTypeDes", FieldName: "InspecTypeDes", Type: "Text", Key: "", DescKey: '', Filter: "X" },  
                 // { Label: "InspecType", FieldName: "InspecType", Type: "Text", Key: "", DescKey: '', Filter: "X" },  
                 { Label: "Department", FieldName: "Department", Type: "Text", Key: "", DescKey: '', Filter: "X" },  
-                { Label: "Supplier", FieldName: "Supplier", Type: "Text", Key: "", DescKey: '', Filter: "X" },      
+                { Label: "Name", FieldName: "SupplierName", Type: "Text", Key: "", DescKey: '', Filter: "X" },      
                 ];
                  break;
                 case "Plant":

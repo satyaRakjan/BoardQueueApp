@@ -2,7 +2,7 @@
     xmlns:mvc="sap.ui.core.mvc" xmlns:p13n="sap.m.p13n"
     xmlns="sap.m" xmlns:f="sap.f" xmlns:smartVariantManagement="sap.ui.comp.smartvariants" xmlns:fb="sap.ui.comp.filterbar"
   	xmlns:core="sap.ui.core" xmlns:smartFilterBar="sap.ui.comp.smartfilterbar" >
-    <f:DynamicPage id="List">
+	<f:DynamicPage id="List" showFooter="{= ${List>/MessageList} &amp;&amp; ${List>/MessageList}.length > 0 }">
 		<f:title>
 			<f:DynamicPageTitle id="_IDGenDynamicPageTitle1">
 				<f:heading>
@@ -53,7 +53,9 @@
 						<OverflowToolbar id="_IDGenOverflowToolbar2">
 							<Title id="listTitle" text="Queue List" level="H2" />
 							<ToolbarSpacer id="_IDGenToolbarSpacer1" />
-							<Button id="CreateQueueBtn" text="Create RE Queue" icon="sap-icon://add" press="onPressCreateQueue" tooltip="Settings"/>
+				
+							<Button id="ConfirmQueueBtn" text="Confirm Queue" icon="" press="onPressConfirmQueue" tooltip="Confirm"/>
+							<Button id="CreateQueueBtn" text="Create RE Queue" icon="sap-icon://add" press="onPressCreateQueue" tooltip="Create"/>
 						</OverflowToolbar>
 					</headerToolbar>
 
@@ -66,5 +68,21 @@
 				</Table>
 			</VBox>
 		</f:content>
+		<f:footer> 
+			<OverflowToolbar id="_IDGenOverflowToolbar1">
+				<Button id="messageViewBtn"
+					icon="{ path: 'List>/MessageList', formatter: '.buttonIconFormatter' }"
+					type="{ path: 'List>/MessageList', formatter: '.buttonTypeFormatter' }"
+					text= "{path: 'List>/MessageList', formatter: '.highestSeverityMessages' }"
+					press=".handleMessageViewPress"/>
+				<ToolbarSpacer id="_IDGenToolbarSpacer4"/>
+
+				<Button id="ClearMsgBtn"
+					icon="sap-icon://clear-all"
+					text= "Clear Messages"
+					press="onPressClearMessages"/>
+			</OverflowToolbar>
+		</f:footer>
+				
 	</f:DynamicPage>
 </mvc:View>
