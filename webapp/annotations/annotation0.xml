@@ -127,6 +127,8 @@
                 </Annotation>
             </Annotations>
 
+            <!-- QueueTypeHelpSet -->
+
             <Annotations Target="SAP.QueueHeader/Supplier">
                 <Annotation Term="Common.ValueList">
                     <Record Type="Common.ValueListType">
@@ -140,6 +142,30 @@
                                 <Record Type="Common.ValueListParameterInOut">
                                     <PropertyValue Property="LocalDataProperty" PropertyPath="Supplier"/>
                                     <PropertyValue Property="ValueListProperty" String="Supplier"/>
+                                </Record>
+                                 <!-- <Record Type="Common.ValueListParameterDisplayOnly">
+                                    <PropertyValue Property="ValueListProperty" String="PostCode"/>
+                                </Record> -->
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+            </Annotations>
+
+
+                <Annotations Target="SAP.QueueHeader/InspecType">
+                <Annotation Term="Common.ValueList">
+                    <Record Type="Common.ValueListType">
+                        <PropertyValue Property="CollectionPath" String="InspecHelpSet"/>
+                        <PropertyValue Property="SearchSupported" Bool="false"/>
+                        <PropertyValue Property="Parameters">
+                            <Collection>
+                                <Record Type="Common.ValueListParameterDisplayOnly">
+                                    <PropertyValue Property="ValueListProperty" String="Description"/>
+                                </Record>
+                                <Record Type="Common.ValueListParameterInOut">
+                                    <PropertyValue Property="LocalDataProperty" PropertyPath="Supplier"/>
+                                    <PropertyValue Property="ValueListProperty" String="InspecType"/>
                                 </Record>
                                  <!-- <Record Type="Common.ValueListParameterDisplayOnly">
                                     <PropertyValue Property="ValueListProperty" String="PostCode"/>

@@ -30,7 +30,7 @@ function (JSONModel, Device,) {
         Key : false,
         Type : String,
         Filter : false,
-        Visible : true,
+        Visible : false,
         Label : "Status Color",
         TableConfig:{
             RowType :"Text",
@@ -105,7 +105,7 @@ function (JSONModel, Device,) {
         Key : false,
         Type : String,
         Filter : true,
-        Visible : true,
+        Visible : false,
         Label : "Queue Type",
         TableConfig:{
             RowType :"Text",
@@ -127,7 +127,7 @@ function (JSONModel, Device,) {
         Label : "Queue Type Description",
         TableConfig:{
             RowType :"Text",
-            Importance:"None",
+            Importance:"High",
             hAlign:"Center",
             Data:false
         },
@@ -216,7 +216,7 @@ function (JSONModel, Device,) {
         Key : false,
         Type : String,
         Filter : true,
-        Visible : true,
+        Visible : false,
         Label : "Shp.Cond.",
         TableConfig:{
             RowType :"Text",
@@ -273,7 +273,7 @@ function (JSONModel, Device,) {
         Key : true,
         Type : String,
         Filter : true,
-        Visible : true,
+        Visible : false,
         Label : "Supplier",
         TableConfig:{
             RowType :"Text",
@@ -311,8 +311,46 @@ function (JSONModel, Device,) {
         Key : true,
         Type : String,
         Filter : true,
-        Visible : true,
+        Visible : false,
         Label : "Customer",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+            Data:false
+        },
+        FilterConfig:{
+            Goup:"First",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:false
+        }
+    },{
+        Name : "InspecType",
+        Key : true,
+        Type : String,
+        Filter : true,
+        Visible : false,
+        Label : "InspecType",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+            Data:false
+        },
+        FilterConfig:{
+            Goup:"First",
+            FilterType :"ComboBox",
+            visibleInFilterBar:true,
+            customControl:false
+        }
+    },{
+        Name : "InspecTypeDes",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : true,
+        Label : "InspecType Description",
         TableConfig:{
             RowType :"Text",
             Importance:"High",
@@ -334,7 +372,7 @@ function (JSONModel, Device,) {
         Label : "Customer Name",
         TableConfig:{
             RowType :"Text",
-            Importance:"None",
+            Importance:"High",
             hAlign:"Center",
             Data:false
         },

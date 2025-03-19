@@ -1076,6 +1076,7 @@ sap.ui.define([
         
             case "ComboBox":
                 if (field.FilterConfig.customControl === false) {
+                  console.log(field.Name)
                   oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
                     key: field.Name,
                     visibleInAdvancedArea: true,

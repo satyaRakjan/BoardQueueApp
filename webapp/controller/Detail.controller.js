@@ -499,7 +499,7 @@ sap.ui.define([
                   break;
                   case "BaseUnit":
                     // if ((data.Plant != "" || data.Plant != null ) && (data.Sloc != "" || data.Sloc != null )) {
-                    oFilters.push(new Filter("Material", FilterOperator.EQ, data.Material));
+                    oFilters.push(new Filter("Material", FilterOperator.EQ, data.Data.Material));
                     // }
         
                     break;
