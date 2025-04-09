@@ -51,6 +51,10 @@
                 <Property Name="MaterialDes" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Material.Desc" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ActionCode" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="ActionCode" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ActionCodeDes" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="ActionCodeDes." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="DepartFrom" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Department From" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="DepartTo" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Department to" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="InspecType" Type="Edm.String" Nullable="false" MaxLength="1" sap:unicode="false" sap:label="Inspection Type Code" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="InspecTypeDes" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="InspecTypeDes." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="QueueHelp" sap:content-version="1">
                 <Key>
@@ -172,9 +176,48 @@
                 <Property Name="Queue" Type="Edm.String" Nullable="false" MaxLength="13" sap:unicode="false" sap:label="Queue No." sap:creatable="false" sap:updatable="false"/>
                 <Property Name="CompanyCode" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Company Code" sap:creatable="false" sap:updatable="false"/>
             </EntityType>
+            <EntityType Name="DriverHelp" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="PSPCard"/>
+                    <PropertyRef Name="IDCard"/>
+                </Key>
+                <Property Name="PSPCard" Type="Edm.String" Nullable="false" MaxLength="20" sap:unicode="false" sap:label="PSP ID Card" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="NameFirst" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="First Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="NameLast" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Last Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="IDCard" Type="Edm.String" Nullable="false" MaxLength="13" sap:unicode="false" sap:label="Identity card" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="PoHelp" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="CompanyCode"/>
+                    <PropertyRef Name="Supplier"/>
+                    <PropertyRef Name="Plant"/>
+                    <PropertyRef Name="QueueDate"/>
+                    <PropertyRef Name="Shipcond"/>
+                    <PropertyRef Name="TransGroup"/>
+                </Key>
+                <Property Name="CompanyCode" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Company Code" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="CompanyName" Type="Edm.String" Nullable="false" MaxLength="25" sap:unicode="false" sap:label="Company Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Supplier" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Supplier" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="SupplierName" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Supplier Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="PlantDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Plant Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="QueueDate" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Queue Date" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="Shipcond" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Shp.Cond." sap:creatable="false" sap:updatable="false"/>
+                <Property Name="TransGroup" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Trans. Group" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="PO" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Purchasing Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="POItem" Type="Edm.String" Nullable="false" MaxLength="5" sap:unicode="false" sap:label="Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="PODate" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Delivery Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Material" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Material" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="MaterialDesc" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Material Description" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="Quantity" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Quantity" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="BaseUnit" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Base Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
             <ComplexType Name="HeaderData">
+                <Property Name="Driver" Type="Edm.String" Nullable="false" MaxLength="15" sap:label="พนักงานขับรถ" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Manifest" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Manifest No." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Plant" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="DriverHelp" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="พนักงานผู้ช่วย" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="PackageWeight" Type="Edm.Boolean" Nullable="false" sap:label="Calculation Package" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Shipto" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Ship-to Party" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="InspecType" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Inspection Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="QueueType" Type="Edm.String" Nullable="false" MaxLength="2" sap:label="Queue Type" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
@@ -334,6 +377,8 @@
                 <EntitySet Name="MatAddUoMSet" EntityType="ZOB_RE_SRV.MatAddUoM" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
                 <EntitySet Name="InspecHelpSet" EntityType="ZOB_RE_SRV.InspecHelp" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
                 <EntitySet Name="ConfirmQueueSet" EntityType="ZOB_RE_SRV.ConfirmQueue" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="DriverHelpSet" EntityType="ZOB_RE_SRV.DriverHelp" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                <EntitySet Name="PoHelpSet" EntityType="ZOB_RE_SRV.PoHelp" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
                 <AssociationSet Name="AssoItemSet" Association="ZOB_RE_SRV.AssoItem" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
                     <End EntitySet="QueueHeaderSet" Role="FromRole_AssoItem"/>
                     <End EntitySet="QueueItemSet" Role="ToRole_AssoItem"/>

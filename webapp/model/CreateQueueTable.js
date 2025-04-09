@@ -6,6 +6,9 @@ function (JSONModel, Device,) {
     "use strict";
 
     const HeaderData = [
+      {Name : "Driver",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "พนักงานขับรถ",Description:false},
+      {Name : "DriverHelp",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "พนักงานผู้ช่วย",Description:false},
+
       {Name : "Plant",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:true,Label : "Plant",Description:"PlantName"},
       {Name : "QueueType",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:true,Label : "Queue Type",Description:"QueueTypeDesc"},
       // {Name : "InspType",Type:"String",require:true,Field : "Text",Visible : true,ValueHelp:false,Label : "InspType",Description:false},
@@ -178,11 +181,12 @@ function (JSONModel, Device,) {
       { Label: "เวลาถึงลูกค้า", Path: "QueueTimeTo",Name: "QueueTimeTo", Type: "Time", ValueHelp:false,Visible:true,require:true,Field : "Time",Data:true,Description:false },
       { Label: "รหัสคู่ค้า", Path: "Supplier",Name: "Supplier",Type:"String", ValueHelp:true,Visible:true ,require:true ,Field : "Text",Data:true,Description:"SupplierName"},
       { Label: "รหัสคู่ค้า", Path: "Customer",Name: "Customer",Type:"String", ValueHelp:true,Visible:true ,require:true,Field : "Text",Data:true,Description:"CustomerName"},
-      { Label: "Depart From", Path: "DepartFrom",Name: "DepartFrom",Type:"String", ValueHelp:true,Visible:true,require:true ,Field : "Text",Data:true,Description:false},
-      { Label: "Depart To", Path: "DepartTo",Name: "DepartTo",Type:"String", ValueHelp:true,Visible:true ,require:true,Field : "Text",Data:true,Description:false},
+      // { Label: "Depart From", Path: "DepartFrom",Name: "DepartFrom",Type:"String", ValueHelp:true,Visible:true,require:true ,Field : "Text",Data:true,Description:false},
+      // { Label: "Depart To", Path: "DepartTo",Name: "DepartTo",Type:"String", ValueHelp:true,Visible:true ,require:false,Field : "Text",Data:true,Description:false},
       // { Label: "ประเภทรถ", Path: "VehicleType" , Name: "VehicleType",Type:"String", ValueHelp:false,Visible:true},
       { Label: "ทะเบียนรถ", Path: "VehicleName", Name: "VehicleName",Type:"String", ValueHelp:false,Visible:true ,require:true,Field : "Text" ,Data:true,Description:false},
-      { Label: "พนักงานขับรถ", Path: "Agent", Name: "Agent",Type:"String", ValueHelp:false,Visible:true,require:true,Field : "Text" ,Data:true,Description:false },
+      { Label: "พนักงานขับรถ", Path: "Driver", Name: "Driver",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text" ,Data:true,Description:false },
+      { Label: "พนักงานผู้ช่วย", Path: "DriverHelp", Name: "DriverHelp",Type:"String", ValueHelp:false,Visible:true,require:false,Field : "Text" ,Data:true,Description:false },
 
       { Label: "หมายเหตุ", Path: "Remark", Name: "Remark",Type:"String", ValueHelp:false,Visible:true,require:false,Field : "LongText" ,Data:true,Description:false }
     ]
@@ -197,26 +201,36 @@ function (JSONModel, Device,) {
       { Label: "เวลาถึงลูกค้า", Path: "QueueTimeTo",Name: "QueueTimeTo", Type: "Time", ValueHelp:false,Visible:true ,require:true,Field : "Time",Data:true,Description:false,Edited:true},
       { Label: "รหัสคู่ค้า", Path: "Supplier",Name: "Supplier",Type:"String", ValueHelp:true,Visible:true,require:true ,Field : "Text",Data:true,Description:"SupplierName",Edited:true},
       { Label: "รหัสคู่ค้า", Path: "Customer",Name: "Customer",Type:"String", ValueHelp:true,Visible:true ,require:true,Field : "Text",Data:true,Description:"CustomerName",Edited:true},
-      { Label: "Depart From", Path: "DepartFrom",Name: "DepartFrom",Type:"String", ValueHelp:true,Visible:true,require:false ,Field : "Text",Data:true,Description:false,Edited:true},
-      { Label: "Depart To", Path: "DepartTo",Name: "DepartTo",Type:"String", ValueHelp:true,Visible:true ,require:false,Field : "Text",Data:true,Description:false,Edited:true},
+      // { Label: "Depart From", Path: "DepartFrom",Name: "DepartFrom",Type:"String", ValueHelp:true,Visible:true,require:false ,Field : "Text",Data:true,Description:false,Edited:true},
+      // { Label: "Depart To", Path: "DepartTo",Name: "DepartTo",Type:"String", ValueHelp:true,Visible:true ,require:false,Field : "Text",Data:true,Description:false,Edited:true},
       { Label: "ทะเบียนรถ", Path: "VehicleName", Name: "VehicleName",Type:"String", ValueHelp:false,Visible:true,require:false,Field : "Text" ,Data:true,Description:false ,Edited:true},
-      { Label: "พนักงานขับรถ", Path: "Agent", Name: "Agent",Type:"String", ValueHelp:false,Visible:true,require:false,Field : "Text" ,Data:true,Description:false ,Edited:true},
+      { Label: "พนักงานขับรถ", Path: "Driver", Name: "Driver",Type:"String", ValueHelp:true,Visible:true,require:false,Field : "Text" ,Data:true,Description:false ,Edited:true},
+      { Label: "พนักงานผู้ช่วย", Path: "DriverHelp", Name: "DriverHelp",Type:"String", ValueHelp:false,Visible:true,require:false,Field : "Text" ,Data:true,Description:false ,Edited:true},
 
       // {Name : "InspecType",Type:"String",require:false,Field : "Text",Visible : false,ValueHelp:false,Label : "InspecType",Description:false},
-      { Label: "ประเภทแผนตรวจ", Path: "InspecType", Name: "InspecType",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text" ,Data:false,Description:"InspecTypeDes",Edited:true },
+      // { Label: "ประเภทแผนตรวจ", Path: "InspecType", Name: "InspecType",Type:"String", ValueHelp:true,Visible:true,require:true,Field : "Text" ,Data:false,Description:"InspecTypeDes",Edited:true },
 
       { Label: "หมายเหตุ", Path: "Remark", Name: "Remark",Type:"String", ValueHelp:false,Visible:true,require:false,Field : "LongText" ,Data:true,Description:false,Edited:true}
     ]
 
     const QueueTable = [
-      { Name: "Material", width: "15rem",require:false, Label: "Material", Type:"String",valueHelp:true,Visible:true,Edited:true,Data:true},
-      { Name: "MaterialDes", width: "5rem",require:false, Label: "MaterialDes", Type:"String",valueHelp:false,Visible:true,Edited:false,Data:false},
-      { Name: "Quantity",require:true, width: "10rem", Label: "Quantity", Type: "Decimal",valueHelp:false,Visible:true ,Edited:true,Data:true},
-      { Name: "BaseUnit",require:true, width: "10rem", Label: "BaseUnit", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:true },
-      { Name: "MatGroupDes",require:true, width: "10rem", Label: "Material Group Des", Type: "String",valueHelp:true,Visible:true,Edited:false,Data:false },
-      { Name: "WasteNo",require:true, width: "10rem", Label: "Waste No", Type: "String",valueHelp:true,Visible:true,Edited:false,Data:false },
-      { Name: "ActionCodeDes",require:true, width: "10rem", Label: "Action Code Des", Type: "String",valueHelp:true,Visible:true,Edited:false,Data:false },
-    ]
+      { Name: "Material", width: "10rem",require:true, Label: "Material", Type:"String",valueHelp:true,Visible:true,Edited:true,Data:true},
+      { Name: "MaterialDes", width: "10rem",require:false, Label: "MaterialDes", Type:"String",valueHelp:false,Visible:true,Edited:false,Data:false},
+      { Name: "Quantity",require:true, width: "5rem", Label: "Quantity", Type: "Decimal",valueHelp:false,Visible:true ,Edited:true,Data:true},
+      { Name: "BaseUnit",require:true, width: "5rem", Label: "BaseUnit", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:true },
+      { Name: "MatGroupDes",require:false, width: "10rem", Label: "Material Group Des", Type: "String",valueHelp:true,Visible:true,Edited:false,Data:false },
+      { Name: "WasteNo",require:false, width: "5rem", Label: "Waste No", Type: "String",valueHelp:true,Visible:true,Edited:false,Data:false },
+      { Name: "ActionCodeDes",require:false, width: "10rem", Label: "Action Code Des", Type: "String",valueHelp:true,Visible:true,Edited:false,Data:false },
+      { Name: "DepartFrom",require:true, width: "5rem", Label: "Depart From", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:false },
+      { Name: "DepartTo",require:false, width: "5rem", Label: "Depart To", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:false },
+      { Name: "InspecType",require:true, width: "5rem", Label: "InspecType", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:false },
+      { Name: "InspecTypeDes",require:false, width: "10rem", Label: "InspecType Des.", Type: "String",valueHelp:false,Visible:true,Edited:false,Data:false },
+      { Name: "PurDoc",require:false, width: "10rem", Label: "PurDoc", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:true },
+      { Name: "PurItem",require:false, width: "10rem", Label: "PurItem", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:true },
+
+      // { Label: "Depart From", Path: "DepartFrom",Name: "DepartFrom",Type:"String", ValueHelp:true,Visible:true,require:false ,Field : "Text",Data:true,Description:false,Edited:true},
+      // { Label: "Depart To", Path: "DepartTo",Name: "DepartTo",Type:"String", ValueHelp:true,Visible:true ,require:false,Field : "Text",Data:true,Description:false,Edited:true},
+    ] 
 
     
     

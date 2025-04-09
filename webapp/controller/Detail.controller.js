@@ -317,14 +317,14 @@ sap.ui.define([
         that.oTable.removeAllColumns();
         sCol.columns.forEach(item => {
           var setTemplate,viewTemplate,editTemplate,setPath,setPathEdit;
-
+          console.log(item)
           var  oColumn = new sap.ui.table.Column({
             name:item.Name,
             label: item.Label,
             visible: item.Visible,
             sortProperty: item.Name,
             filterProperty: item.Name,
-            // width:item.width
+            width:item.width
           });
           if(item.Data === true){
             setPath =  "Detail>Data/" + item.Name;
@@ -485,6 +485,8 @@ sap.ui.define([
                 var oFilters = [];
                 switch (sName) {
                   case "Material":
+                    case "PurDoc":
+                      case "PurItem":
                     let getQeueuType =  that.ViewModel.getProperty("/EditData/Data/QueueType");
                     console.log(getQeueuType)
                    if(getQeueuType === "1"){
@@ -523,7 +525,6 @@ sap.ui.define([
                             oEvent.getSource().setValue(data_f4.UoM);
                             break;
                            case "CompanyCode":
-                            console.log(that.ViewModel.getProperty("/EditData/CompanyName"))
                             // that.ViewModel.setProperty("/Detail", oStoredUser);
                             that.ViewModel.setProperty("/EditData/CompanyName", data_f4.CompanyName);
 
@@ -559,20 +560,55 @@ sap.ui.define([
                                }
                                 oEvent.getSource().setValue(data_f4.Material);
                               break;
-  
+                            
                             case "DepartFrom":
-                              that.ViewModel.setProperty("/EditData/Data/DepartFrom", data_f4.Department);
+                              if(path){
+                                that.ViewModel.setProperty(path+"/DepartFrom",data_f4.Department)
+    
+                               }
+                              // that.ViewModel.setProperty("/EditData/Data/DepartFrom", data_f4.Department);
                               break;
                             case "DepartTo":
-                              that.ViewModel.setProperty("/EditData/Data/DepartTo",data_f4.Department);
+                              if(path){
+                                that.ViewModel.setProperty(path+"/DepartTo",data_f4.Department)
+    
+                               }
+                              // that.ViewModel.setProperty("/EditData/Data/DepartTo",data_f4.Department);
                               break;
                             case "InspecType":
-                              that.ViewModel.setProperty("/EditData/InspecType",data_f4.InspecType);
+                              if(path){
+                                that.ViewModel.setProperty(path+"/InspecType",data_f4.InspecType)
+                                that.ViewModel.setProperty(path+"/InspecTypeDes",data_f4.Description)
+                               }
+                              // that.ViewModel.setProperty("/EditData/InspecType",data_f4.InspecType);
                               break;
-    
-  
+                            case "Driver":
+                                // that.QueueModel.setProperty("/Header/CompanyName",data_f4.CompanyName);
+                                that.ViewModel.setProperty("/EditData/Data/Driver",data_f4.PSPCard);
+                             break;
+                            case "DriverHelp":
+                                  that.ViewModel.setProperty("/EditData/Data/DriverHelp",data_f4.PSPCard);
+                                
+                              break;
+                            case "PurDoc":
+                              case "PurItem":
+                            
+                                  if(path){
+                                    
+      
+                                    that.ViewModel.setProperty(path+"/Data/PurDoc",data_f4.PO);
+                                    that.ViewModel.setProperty(path+"/Data/PurItem",data_f4.POItem);
+                                  }                  
+                                //  break;
+                             
+                                //   if(path){
+                                //     that.QueueModel.setProperty(path+"/InspecType",data_f4.InspecType);
+                                //     that.QueueModel.setProperty(path+"/InspecTypeDes",data_f4.Description);
+                                //   }                
+                                break;
                             default:
                                 break;
+
                         }
                         //await get_capacity(data);
                         // model.setProperty(path, data);
@@ -600,6 +636,7 @@ sap.ui.define([
             sorted: oColumn.getSorted(),
             descending:  oColumn.getSortOrder() == "Descending" ? true : false,
             grouped: oColumn.getGrouped(),
+            width: filteredColumnData.width,
           });
           findaColumnsData.push(setColumn);
         });
@@ -656,7 +693,6 @@ sap.ui.define([
             let getList =  JSON.parse(JSON.stringify(this.ViewModel.getProperty("/EditList")));
             console.log(getList)
             getHeader["NavItem"] = getList
-            console.log(getHeader)
 
             if(getHeader){
               MessageBox.confirm("คุณแน่ใจที่จะแก้ไขรายการนี้ ?", {

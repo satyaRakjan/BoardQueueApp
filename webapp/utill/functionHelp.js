@@ -246,7 +246,49 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
                 result.aCol = [{ Label: "Description", FieldName: "Description", Type: "Text", Key: "", DescKey: '', Filter: "X" },
                 { Label: "InspecType", FieldName: "InspecType", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
                 ];
-            break;
+                break;
+
+                case "Driver":
+                    result.title = "พนักงานขับรถ";
+                    result.vPath_f4 = "/DriverHelpSet";
+                    result.aCol = [{ Label: "IDCard", FieldName: "IDCard", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    { Label: "PSPCard", FieldName: "PSPCard", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                    { Label: "First Name", FieldName: "NameFirst", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    { Label: "Last Name", FieldName: "NameLast", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    ];
+                    break;
+                case "DriverHelp":
+                    result.title = "พนักงานผู้ช่วย";
+                    result.vPath_f4 = "/DriverHelpSet";
+                    result.aCol = [{ Label: "IDCard", FieldName: "IDCard", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    { Label: "PSPCard", FieldName: "PSPCard", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                    { Label: "First Name", FieldName: "NameFirst", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    { Label: "Last Name", FieldName: "NameLast", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                    ];
+                    break;
+
+                case "PurDoc":
+                case "PurItem":
+                        result.title = "Purchasing Document";
+                        result.vPath_f4 = "/PoHelpSet";
+                        result.aCol = [{ Label: "PO", FieldName: "PO", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                        { Label: "POItem", FieldName: "POItem", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                        { Label: "PODate", FieldName: "PODate", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                        { Label: "Supplier", FieldName: "Supplier", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                        { Label: "SupplierName", FieldName: "SupplierName", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                        // { Label: "First Name", FieldName: "NameFirst", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                        // { Label: "Last Name", FieldName: "NameLast", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                        ];
+                break;
+                // case "DriverHelp":
+                //     result.title = "พนักงานผู้ช่วย";
+                //     result.vPath_f4 = "/DriverHelpSet";
+                //     result.aCol = [{ Label: "IDCard", FieldName: "IDCard", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                //     { Label: "PSPCard", FieldName: "PSPCard", Type: "Text", Key: "X", DescKey: '', Filter: "X" },
+                //     { Label: "First Name", FieldName: "NameFirst", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                //     { Label: "Last Name", FieldName: "NameLast", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                //     ];
+                //  break;
               }
 
 

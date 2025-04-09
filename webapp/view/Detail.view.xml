@@ -152,7 +152,8 @@
 				id="IconTabBar"
 				applyContentPadding="true"
 				select="IconTabSelect"
-				expanded="false"
+				selectedKey="ITEM"
+				expanded="true"
 				stretchContentHeight="true"
 				class="sapUiResponsiveContentPadding">
 				<items>

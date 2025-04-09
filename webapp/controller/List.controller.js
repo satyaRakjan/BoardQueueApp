@@ -191,7 +191,8 @@ sap.ui.define([
               let getCustomer= that.QueueModel.getProperty("/Header/Data/Supplier");
               switch (sName) {
                 case "Material":
-
+                  case "PurDoc":
+                    case "PurItem":
 
                   if(getQeueuType === "1"){
                     if(getSupplier && getSupplier.length > 0){
@@ -203,9 +204,9 @@ sap.ui.define([
                     }
                   }
 
-                  if(getInspecType && getInspecType.length > 0){
-                    oFilters.push(new Filter("InspecType", FilterOperator.EQ, getInspecType));
-                  }
+                  // if(getInspecType && getInspecType.length > 0){
+                  //   oFilters.push(new Filter("InspecType", FilterOperator.EQ, getInspecType));
+                  // }
 
 
                 break;
@@ -234,6 +235,7 @@ sap.ui.define([
                     oFilters.push(new Filter("InspecType", FilterOperator.EQ, getInspecType));
                   }                    
                   break;
+ 
     
           
       
@@ -295,8 +297,12 @@ sap.ui.define([
                             // console.log(data_f4.Description)
                             that.QueueModel.setProperty("/Header/InspecType",data_f4.InspecType);
                             that.QueueModel.setProperty("/Header/InspecTypeDes",data_f4.InspecTypeDes);
-                            that.QueueModel.setProperty("/Header/Data/DepartFrom",data_f4.Department);
+                            // that.QueueModel.setProperty("/Header/Data/DepartFrom",data_f4.Department);
                             if(path){
+                              // that.QueueModel.setProperty(path+"/InspecType",data_f4.Department)
+                              // that.QueueModel.setProperty(path+"/InspecTypeDes",data_f4.Description)
+
+                             that.QueueModel.setProperty(path+"/DepartFrom",data_f4.Department)
                              that.QueueModel.setProperty(path+"/MaterialDes",data_f4.Description)
                              that.QueueModel.setProperty(path+"/ActionCodeDes",data_f4.ActionCodeDes)
                              that.QueueModel.setProperty(path+"/WasteNo",data_f4.WasteNo)
@@ -328,19 +334,57 @@ sap.ui.define([
                             break;
 
                           case "DepartFrom":
-                            that.QueueModel.setProperty("/Header/Data/DepartFrom",data_f4.Department);
+                            if(path){
+                              that.QueueModel.setProperty(path+"/DepartFrom",data_f4.Department)
+
+                            }
+
+                            // that.QueueModel.setProperty("/Header/Data/DepartFrom",data_f4.Department);
                             // oEvent.getSource().setValue(data_f4.Department);
                           break;
                           case "DepartTo":
-                            that.QueueModel.setProperty("/Header/Data/DepartTo",data_f4.Department);
+                            if(path){
+                              that.QueueModel.setProperty(path+"/DepartTo",data_f4.Department)
+
+                            }
+                            // that.QueueModel.setProperty("/Header/Data/DepartTo",data_f4.Department);
                               // that.QueueModel.setProperty("/Header/SupplierName","");
                               // oEvent.getSource().setValue(data_f4.Department);
                               break;
                           case "InspecType":
-                            that.QueueModel.setProperty("/Header/InspecType",data_f4.InspecType);
-                            that.QueueModel.setProperty("/Header/InspecTypeDes",data_f4.Description);
+                            if(path){
+                              that.QueueModel.setProperty(path+"/InspecType",data_f4.InspecType);
+                              that.QueueModel.setProperty(path+"/InspecTypeDes",data_f4.Description);
+                            }
+                            // that.QueueModel.setProperty("/Header/InspecType",data_f4.InspecType);
+                            // that.QueueModel.setProperty("/Header/InspecTypeDes",data_f4.Description);
 
                             break;
+                          case "Driver":
+                            // that.QueueModel.setProperty("/Header/CompanyName",data_f4.CompanyName);
+                            that.QueueModel.setProperty("/Header/Data/Driver",data_f4.PSPCard);
+                            break;
+                          case "DriverHelp":
+                              that.QueueModel.setProperty("/Header/Data/DriverHelp",data_f4.PSPCard);
+                            
+                          break;
+                          case "PurDoc":
+                          case "PurItem":
+                            console.log(path)
+                            console.log(data_f4)
+                            if(path){
+                              
+
+                              that.QueueModel.setProperty(path+"/Data/PurDoc",data_f4.PO);
+                              that.QueueModel.setProperty(path+"/Data/PurItem",data_f4.POItem);
+                            }                  
+                          //  break;
+                       
+                          //   if(path){
+                          //     that.QueueModel.setProperty(path+"/InspecType",data_f4.InspecType);
+                          //     that.QueueModel.setProperty(path+"/InspecTypeDes",data_f4.Description);
+                          //   }                
+                          break;
     
 
                           default:
@@ -526,11 +570,20 @@ sap.ui.define([
             return acc;
         }, {});
 
+        HeaderProperty["CompanyCode"] = "1117";
+      
+        
+        
+        
+
         var HeaderData = this.structureList.HeaderData.reduce((acc, field) => {
           acc[field.Name] = getDefaultValue(field.Type);
           return acc;
       }, {});
       HeaderProperty["Data"] = HeaderData;
+      HeaderProperty["Data"]["QueueType"] = "1";
+      HeaderProperty["Data"]["Plant"] = "R002";
+      HeaderProperty["Data"]["Shipcond"] = "CD";
       console.log(HeaderProperty)
       var oModel = new JSONModel({
         CreateQueueList:[],
@@ -713,7 +766,7 @@ sap.ui.define([
             // Create input field based on type
             var  oColumn = new sap.ui.table.Column({
               label: item.Label,
-              // width:item.width
+              width:item.width
       
             });
             var setTemplate =  new sap.m.Text({
@@ -830,8 +883,7 @@ sap.ui.define([
 
       var oForm  = Fragment.byId(this.createId("CreateQueueDialog"),"FormCreateQueue");
       var oTable = Fragment.byId(this.createId("CreateQueueDialog"),"createQueueToolTable");
-   
-     
+      var that = this;
       var checkValidate = [];
       var checkPath = [];
       oForm.getFormContainers()[0].getFormElements().forEach(function(oElement) {
@@ -907,19 +959,28 @@ sap.ui.define([
 
         var getBiding = oElement.getBindingContext("CreateQueue");
         if(getBiding){
-     
+          // const filteredColumnData = that.structureList.QueueTable.filter(item => item.Visible === true);
+
           oElement.getCells().forEach(function(oCell) {
-            if(oCell.getEnabled() === true){
-              if(oCell.getValue().length > 0){
-                oCell.setValueState("None");
-                checkValidate.push(true);
-  
-                
-  
-              }else{
-                oCell.setValueState("Error");
-                checkValidate.push(false);
+
+            let getCellbiding = oCell.getBindingInfo("value").parts[0].path;
+            let splitPath = getCellbiding.split("/").pop();
+            let filteredColumnData = that.structureList.QueueTable.find(item => item.Name === splitPath);
+     
+            if(filteredColumnData){
+              if( filteredColumnData.require === true){
+                if(oCell.getValue().length > 0){
+                  oCell.setValueState("None");
+                  checkValidate.push(true);
+    
+                  
+    
+                }else{
+                  oCell.setValueState("Error");
+                  checkValidate.push(false);
+                }
               }
+          
             }
    
 
@@ -1180,6 +1241,18 @@ sap.ui.define([
           cells: getRows,
         }),
       });
+
+      let oBinding = this.oTable.getBinding("items");
+      if (oBinding) {
+        let oSorter = new sap.ui.model.Sorter("VehicleName", false, function (oContext) {
+            return {
+                key: oContext.getProperty("VehicleName"),
+                text: "Vehicle Name: " + oContext.getProperty("VehicleName")
+            };
+        });
+
+        oBinding.sort(oSorter);
+    }
 
     },
     createTable: function (sType) {

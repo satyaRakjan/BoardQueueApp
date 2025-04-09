@@ -68,7 +68,7 @@ function (JSONModel, Device,) {
         Key : true,
         Type : String,
         Filter : true,
-        Visible : true,
+        Visible : false,
         Label : "Company Code",
         TableConfig:{
             RowType :"Text",
@@ -123,7 +123,7 @@ function (JSONModel, Device,) {
         Key : false,
         Type : String,
         Filter : false,
-        Visible : true,
+        Visible : false,
         Label : "Queue Type Description",
         TableConfig:{
             RowType :"Text",
@@ -254,13 +254,13 @@ function (JSONModel, Device,) {
         Key : false,
         Type : String,
         Filter : true,
-        Visible : true,
+        Visible : false,
         Label : "Vehicle Name",
         TableConfig:{
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
-            Data:true
+            Data:false
         },
         FilterConfig:{
             Goup:"Second",
@@ -363,12 +363,34 @@ function (JSONModel, Device,) {
             visibleInFilterBar:true,
             customControl:false
         }
-    },{
-        Name : "CustomerName",
+    },
+    {
+        Name : "ActionCodeDes",
         Key : false,
         Type : String,
         Filter : false,
         Visible : true,
+        Label : "ActionCode Des",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            hAlign:"Center",
+            Data:false
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },
+    
+    {
+        Name : "CustomerName",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : false,
         Label : "Customer Name",
         TableConfig:{
             RowType :"Text",
