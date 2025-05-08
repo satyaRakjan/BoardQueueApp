@@ -538,6 +538,9 @@ sap.ui.define([
           InspecTypeDes: oItem.InspecTypeDes,
           ActionCode: oItem.ActionCode,
           ActionCodeDes: oItem.ActionCodeDes,
+          MaterialDesc: oItem.MaterialDesc,
+          Qty: oItem.Qty,
+          Unit: oItem.Unit,
           Remark:oItem.Data.Remark,
           // Add more fields as needed
         };

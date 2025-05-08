@@ -343,6 +343,66 @@ function (JSONModel, Device,) {
             customControl:false
         }
     },{
+        Name : "MaterialDes",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : true,
+        Label : "Material.Desc",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            width:"14em",
+            hAlign:"Center",
+            Data:false
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "Qty",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : true,
+        Label : "Qty",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            width:"14em",
+            hAlign:"Center",
+            Data:false
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
+        Name : "Unit",
+        Key : false,
+        Type : String,
+        Filter : false,
+        Visible : true,
+        Label : "Unit",
+        TableConfig:{
+            RowType :"Text",
+            Importance:"High",
+            width:"14em",
+            hAlign:"Center",
+            Data:false
+        },
+        FilterConfig:{
+            Goup:"Second",
+            FilterType :"Text",
+            visibleInFilterBar:false,
+            customControl:false
+        }
+    },{
         Name : "InspecType",
         Key : true,
         Type : String,
@@ -484,25 +544,6 @@ function (JSONModel, Device,) {
             visibleInFilterBar:true,
             customControl:false
         } 
-    },{
-        Name : "MaterialDes",
-        Key : false,
-        Type : String,
-        Filter : false,
-        Visible : false,
-        Label : "Material.Desc",
-        TableConfig:{
-            RowType :"Text",
-            Importance:"None",
-            width:"14em",
-            hAlign:"Center",
-        },
-        FilterConfig:{
-            Goup:"Second",
-            FilterType :"Text",
-            visibleInFilterBar:false,
-            customControl:false
-        }
     },{
         Name : "MatFullDes",
         Key : false,
