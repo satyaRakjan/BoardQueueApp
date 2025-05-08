@@ -17,6 +17,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"auto",
             Data:false
         },
         FilterConfig:{
@@ -36,6 +37,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -55,6 +57,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -74,6 +77,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -87,12 +91,13 @@ function (JSONModel, Device,) {
         Key : false,
         Type : String,
         Filter : false,
-        Visible : true,
+        Visible : false,
         Label : "Company Name",
         TableConfig:{
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            width:"auto",
             Data:false
         },
         FilterConfig:{
@@ -111,6 +116,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:true
         },
         FilterConfig:{
@@ -129,6 +135,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -147,6 +154,7 @@ function (JSONModel, Device,) {
             RowType :"Date",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -165,6 +173,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Date",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -182,8 +191,9 @@ function (JSONModel, Device,) {
         Label : "Queue Time",
         TableConfig:{
             RowType :"Time",
-            Importance:"None",
+            Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:true
         },
         FilterConfig:{
@@ -201,8 +211,9 @@ function (JSONModel, Device,) {
         Label : "Queue Time To",
         TableConfig:{
             RowType :"Time",
-            Importance:"None",
+            Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:true
         },
         FilterConfig:{
@@ -222,6 +233,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -241,6 +253,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -260,6 +273,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -279,6 +293,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -298,6 +313,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            width:"auto",
             Data:false
         },
         FilterConfig:{
@@ -317,6 +333,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -336,6 +353,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -355,6 +373,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -375,6 +394,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -396,6 +416,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -415,6 +436,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -434,6 +456,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -453,6 +476,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"High",
             hAlign:"Center",
+            width:"14em",
         },
         FilterConfig:{
             Goup:"Second",
@@ -470,6 +494,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -488,6 +513,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -506,6 +532,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"High",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -524,6 +551,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"High",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -542,6 +570,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"High",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -560,6 +589,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -572,11 +602,12 @@ function (JSONModel, Device,) {
         Key : true,
         Type : String,
         Filter : true,
-        Visible : true,
+        Visible : false,
         Label : "Plant",
         TableConfig:{
             RowType :"Text",
             Importance:"High",
+            width:"14em",
             hAlign:"Center",
             Data:false
         },
@@ -597,6 +628,7 @@ function (JSONModel, Device,) {
             RowType :"Text",
             Importance:"None",
             hAlign:"Center",
+            width:"14em",
             Data:false
         },
         FilterConfig:{
@@ -615,6 +647,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -633,6 +666,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -651,6 +685,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"High",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -669,6 +704,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -682,11 +718,12 @@ function (JSONModel, Device,) {
         Key : false,
         Type : String,
         Filter : true,
-        Visible : true,
+        Visible : false,
         Label : "Create By",
         TableConfig:{
             RowType :"Text",
             Importance:"High",
+            width:"14em",
             hAlign:"Center",
             Data:true
         },
@@ -706,6 +743,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -724,6 +762,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -741,6 +780,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -758,8 +798,9 @@ function (JSONModel, Device,) {
         Label : "Remark",
         TableConfig:{
             RowType :"Text",
-            Importance:"None",
+            Importance:"Low",
             hAlign:"Center",
+            width:"auto",
             Data:true
         },
         FilterConfig:{
@@ -778,6 +819,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Date",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -796,6 +838,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Date",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
         },
         FilterConfig:{
@@ -814,6 +857,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
             Data:true
         },
@@ -833,6 +877,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Date",
             Importance:"None",
+            width:"14em",
             hAlign:"Center",
             Data:true
         },

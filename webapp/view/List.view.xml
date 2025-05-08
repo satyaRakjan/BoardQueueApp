@@ -44,20 +44,42 @@
 		<f:content>
 			<VBox id="_IDGenVBox1" fitContainer="true">
 				<Table id="TableList" mode="MultiSelect"  updateFinished="._onTableUpate" autoPopinMode="true"
-					growingThreshold="100" growing="true" enableBusyIndicator="true" inset="true"
+					contextualWidth="Auto"  growingThreshold="100" growing="true" enableBusyIndicator="true" inset="true"
 					items="{
 					path: 'List>/QueueList'
-					}"
-					sticky="HeaderToolbar,ColumnHeaders">
+					}" delete="onDeleteQueue"
+					sticky="HeaderToolbar,ColumnHeaders,InfoToolbar">
 					<headerToolbar>
 						<OverflowToolbar id="_IDGenOverflowToolbar2">
 							<Title id="listTitle" text="Queue List" level="H2" />
 							<ToolbarSpacer id="_IDGenToolbarSpacer1" />
-				
+							<!-- <Button id="ViewBtn" text="View"
+							type="Default" 
+							icon="sap-icon://detail-view"
+							visible="false"
+							press="onEditPress"/>
+						<Button id="EditBtn" text="Edit"
+							type="Default" 
+							icon="sap-icon://edit"
+							visible="true"
+							press="onEditPress">
+						</Button> -->
 							<Button id="ConfirmQueueBtn" text="Confirm Queue" icon="" press="onPressConfirmQueue" tooltip="Confirm"/>
 							<Button id="CreateQueueBtn" text="Create RE Queue" icon="sap-icon://add" press="onPressCreateQueue" tooltip="Create"/>
 						</OverflowToolbar>
+
 					</headerToolbar>
+					<infoToolbar>
+						<OverflowToolbar id="_IDGenOverflowToolbar4" >
+							<ToolbarSpacer id="_IDGenToolbarSpacerInfo" />
+							<!-- <Button id="ListViewBtn" text="Select" icon="sap-icon://multi-select" visible="false"  press="onDeletePress" tooltip="Export"/> -->
+							<Button id="ListDeleteBtn" text="Delete" icon="sap-icon://delete"   press="onDeleteQueue" tooltip="Delete"/>
+							<Button id="ExportBtn" text="Export" icon="sap-icon://excel-attachment"  press="onExport" tooltip="Export"/>
+
+						</OverflowToolbar>
+						
+					</infoToolbar>
+				
 
 					<items>
 						<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation"

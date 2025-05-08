@@ -15,16 +15,25 @@ sap.ui.define([
   "sap/ui/core/Fragment",
   "zobre/utill/functionHelp",
   "sap/m/MessageBox",
-], (Controller, History, fioriLibrary,JSONModel,Label,Text,Column,SessionStorageHelper,Filter,FilterOperator,formatDateInput,customVariant,PersonalizableInfo,Fragment,functionHelp,MessageBox) => {
+  "sap/ui/export/Spreadsheet",
+  "sap/ui/export/library",
+], (Controller, History, fioriLibrary,JSONModel,Label,Text,Column,SessionStorageHelper,Filter,FilterOperator,formatDateInput,customVariant,PersonalizableInfo,Fragment,functionHelp,MessageBox,Spreadsheet,exportLibrary) => {
   "use strict";
   var sResponsivePaddingClasses = "sapUiResponsivePadding--header sapUiResponsivePadding--content sapUiResponsivePadding--footer";
   var md_jsmodel = "jsModel";
-
-  var oLink = new sap.m.Link({
-		text: "Show more information",
-		href: "http://sap.com",
-		target: "_blank"
-	});
+  
+  // var oLink = new sap.m.Link({
+	// 	text: "Show more information",
+	// 	href: navigator.clipboard.writeText("test"),
+	// 	target: "_blank"
+	// });
+  // "<p><strong>This can happen if:</strong></p>" +
+	// 				"<ul>" +
+	// 				"<li>You are not connected to the internet</li>" +
+	// 				"<li>a backend component is not <em>available</em></li>" +
+	// 				"<li>or an underlying system is down</li>" +
+	// 				"</ul>" +
+	// 				"<p>Get more help <a href='//www.sap.com' target='_top'>here</a>."
 
 	var oMessageTemplate = new sap.m.MessageItem({
 		type: '{List>type}',
@@ -33,7 +42,7 @@ sap.ui.define([
 		subtitle: '{List>subtitle}',
 		counter: '{List>counter}',
 		groupName: '{List>group}',
-		// link: oLink
+		// link: ""
 	});
 
   return Controller.extend("zobre.controller.List", {
@@ -45,6 +54,8 @@ sap.ui.define([
      
           this.oTable = this.getView().byId("TableList");
           this.oFilterBar = this.getView().byId("smartFilterBar");
+          // this.ViewBtn = this.getView().byId("ListViewBtn");
+          // this.DeleteBtn = this.getView().byId("ListDeleteBtn");
 
           this._BidingFilter();
 
@@ -79,6 +90,7 @@ sap.ui.define([
           this.oFilterBar.registerFetchData(this.fetchData);
           this.oFilterBar.registerApplyData(this.applyData);
           this.oFilterBar.registerGetFiltersWithValues(this.getFiltersWithValues);
+    
           // var oPersInfo = new PersonalizableInfo({
           //   type: "filterBar",
           //   keyName: "persistencyKey",
@@ -109,7 +121,9 @@ sap.ui.define([
     },
     refreshModel : function(sFilter){
       console.log(sFilter)
+  
       this.ViewModel = this.getView().getModel("List");
+ 
 
               // var getOdataQ =   this.fetchOdata("QueueHelpSet",false,[]);
         // getOdataQ.then(function (data) {
@@ -295,19 +309,20 @@ sap.ui.define([
                           case "Material":
                             // console.log(oEvent.getSource())
                             // console.log(data_f4.Description)
-                            that.QueueModel.setProperty("/Header/InspecType",data_f4.InspecType);
-                            that.QueueModel.setProperty("/Header/InspecTypeDes",data_f4.InspecTypeDes);
+                            // that.QueueModel.setProperty("/Header/InspecType",data_f4.InspecType);
+                            // that.QueueModel.setProperty("/Header/InspecTypeDes",data_f4.InspecTypeDes);
                             // that.QueueModel.setProperty("/Header/Data/DepartFrom",data_f4.Department);
                             if(path){
                               // that.QueueModel.setProperty(path+"/InspecType",data_f4.Department)
                               // that.QueueModel.setProperty(path+"/InspecTypeDes",data_f4.Description)
+                              that.QueueModel.setProperty(path+"/InspecType",data_f4.InspecType);
+                              that.QueueModel.setProperty(path+"/InspecTypeDes",data_f4.InspecTypeDes);
 
                              that.QueueModel.setProperty(path+"/DepartFrom",data_f4.Department)
                              that.QueueModel.setProperty(path+"/MaterialDes",data_f4.Description)
                              that.QueueModel.setProperty(path+"/ActionCodeDes",data_f4.ActionCodeDes)
                              that.QueueModel.setProperty(path+"/WasteNo",data_f4.WasteNo)
                              that.QueueModel.setProperty(path+"/MatGroupDes",data_f4.MatGroupDes)
-                              console.log(getQeueuType)
                              if(getQeueuType === "1"){
                               that.QueueModel.setProperty("/Header/Data/Supplier",data_f4.Supplier);
                               // that.QueueModel.setProperty("/Header/SupplierName",data_f4.Name);
@@ -330,7 +345,6 @@ sap.ui.define([
                             
 
                               oEvent.getSource().setValue(data_f4.Material);
-                              that.QueueModel.refresh(true);
                             break;
 
                           case "DepartFrom":
@@ -362,7 +376,7 @@ sap.ui.define([
                             break;
                           case "Driver":
                             // that.QueueModel.setProperty("/Header/CompanyName",data_f4.CompanyName);
-                            that.QueueModel.setProperty("/Header/Data/Driver",data_f4.PSPCard);
+                            that.QueueModel.setProperty("/Header/Data/Driver",data_f4.NameFirst);
                             break;
                           case "DriverHelp":
                               that.QueueModel.setProperty("/Header/Data/DriverHelp",data_f4.PSPCard);
@@ -373,10 +387,28 @@ sap.ui.define([
                             console.log(path)
                             console.log(data_f4)
                             if(path){
+                              console.log(getQeueuType)
+                              if(getQeueuType === "1"){
+                                that.QueueModel.setProperty("/Header/Data/Supplier",data_f4.Supplier);
+                                // that.QueueModel.setProperty("/Header/SupplierName",data_f4.Name);
+                               oEvent.getSource().setValue(data_f4.Supplier);
+                              }else if(getQeueuType === "2"){
+                                
+                                that.QueueModel.setProperty("/Header/Data/Customer",data_f4.Supplier);
+  
+                                // that.QueueModel.setProperty("/Header/CustomerName",data_f4.Name);
+  
+                              }
                               
-
+                              that.QueueModel.setProperty(path+"/Data/BaseUnit",data_f4.BaseUnit);
+                              that.QueueModel.setProperty(path+"/Data/Quantity",data_f4.Quantity);
                               that.QueueModel.setProperty(path+"/Data/PurDoc",data_f4.PO);
                               that.QueueModel.setProperty(path+"/Data/PurItem",data_f4.POItem);
+                              that.QueueModel.setProperty(path+"/MaterialDes",data_f4.MaterialDesc)
+                              that.QueueModel.setProperty(path+"/Data/Material",data_f4.Material)
+                              // that.QueueModel.setProperty(path+"/ActionCodeDes",data_f4.ActionCodeDes)
+                              // that.QueueModel.setProperty(path+"/WasteNo",data_f4.WasteNo)
+                              // that.QueueModel.setProperty(path+"/MatGroupDes",data_f4.MatGroupDes)
                             }                  
                           //  break;
                        
@@ -389,7 +421,10 @@ sap.ui.define([
 
                           default:
                               break;
+
                       }
+                      that.QueueModel.refresh(true);
+
                       //await get_capacity(data);
                       // model.setProperty(path, data);
                   }
@@ -443,8 +478,11 @@ sap.ui.define([
     //  that.QueueModel.setProperty(path+"/MaterialDes",data_f4.Description)
      if (Array.isArray(getListItem) && getListItem.length > 0) {
       var oData = getListItem[0].Data; // Access the "Data" object of the first item
+      console.log(oData)
+      console.log(sType)
+      // && sType.length > 0
       console.log(oData.Material)
-      if(oData.Material.length > 0 && sType.length > 0){
+      if(oData.Material.length > 0 ){
         enabled = false;
    
       }
@@ -478,13 +516,172 @@ sap.ui.define([
         PO: oCell.getProperty("Queue"),
       });
     },
+    onExport: function (oEvent) {
+      const aColumns = this.oTable.getColumns(); // Returns an array of Column objects
+      let aExportCols = [];
+      let oModel = [...this.ViewModel.getProperty("/QueueList")] // Replace with your model path
+      const aExportData = oModel.map(oItem => {
+        console.log(oItem)
+        // const oCtx = oItem.getBindingContext();
+        // console.log(oCtx)
+        // const oData = oCtx.getObject();
+      
+        return {
+          Status: oItem.Status, 
+          Queue: oItem.Queue, 
+          QueueDate: oItem.QueueDate, 
+          QueueTime: this.formatEdmTimeToString(oItem.QueueTime), 
+          QueueTimeTo: this.formatEdmTimeToString(oItem.QueueTimeTo), // Edm.Time field
+          Supplier: oItem.Supplier,
+          SupplierName: oItem.SupplierName,
+          InspecType: oItem.InspecType,
+          InspecTypeDes: oItem.InspecTypeDes,
+          ActionCode: oItem.ActionCode,
+          ActionCodeDes: oItem.ActionCodeDes,
+          Remark:oItem.Data.Remark,
+          // Add more fields as needed
+        };
+      });
+      console.log(aExportData)
+      Object.entries(this.structureList.UsedList).forEach(([key, value]) => {
+        if(value.Visible === true){
+          let setObje = {
+            label: value.Label, // adjust based on your data model
+            property: value.Name, // adjust based on your data model
+            type: this.mapExportType(value.TableConfig.RowType)
+            } // adjust based on your data model
+            if(value.TableConfig.RowType === "Time"){
+              setObje["edmType"] = sap.ui.export.EdmType.Time;
+              
+            }
+
+            if(value.TableConfig.RowType === "Date"){
+              setObje["inputFormat"] = "yyyyMMdd";
+              setObje["valueFormat"] = "yyyy-MM-dd";
+              setObje["utc"] = true;
+              
+            }
+
+            
+
+            aExportCols.push(setObje);
+        }
+
+      })
+      // if (aItems.length > 0) {
+      //   // var aCells = aItems[0].getCells(); 
+
+      //   aColumns.forEach(function(oCol,i) {
+      //     // var oCell = aCells[i]; 
+      //     console.log(oCol)
+          
+      //     if (oCol.getVisible() === true) {
+      //       var oHeader = oCol.getHeader();
+      //       console.log(oHeader)
+            
+      //       if (oHeader && oHeader.getText) {
+   
+      //       }
+      //     }
+       
+      //   });
+      // } 
+      console.log(aExportData)
+      if(oModel && oModel.length > 0){
+        var oSettings = {
+          workbook: {
+            columns: aExportCols
+          },
+          dataSource: aExportData,
+          fileName: "CreateQueue.xlsx"
+        };
+  
+        var oSheet = new Spreadsheet(oSettings);
+        oSheet.build()
+          .then(() => {
+            sap.m.MessageToast.show("Export done!");
+          })
+          .catch((err) => {
+            console.error("Export error", err);
+          });
+      }
+
+
+    },
+
+  onDeleteQueue: async function(oEvent){
+    let getItemSelects = this.oTable.getSelectedItems();
+     let QueueList = [];
+     let MessageList = [];
+      var that = this;
+     if(getItemSelects.length > 0){
+      MessageBox.confirm("คุณแน่ใจที่จะลบ Queue นี้ ?", {
+        title: "Confirm",
+        actions: [sap.m.MessageBox.Action.OK, sap.m.MessageBox.Action.CLOSE],
+        onClose: async function (sAction) {
+            if (sAction === "OK") {
+              that.oTable.setBusy(true);
+
+              getItemSelects.forEach(item => {  
+                let getObject = item.getBindingContext("List").getObject();
+                let PostConfirm = that.createOdata("UnConfirmQueueSet", {Queue: getObject.Queue});
+                QueueList.push(PostConfirm);
+              });
+              
+              try {
+                let results = await Promise.all(QueueList);
+                console.log("All OData calls completed successfully:", results);
+                results.forEach(item => {
+                  let message = {
+                  type: that.mapMessageType(item["Return"].Type),
+                  title:  "Queue "+item.Queue,
+                  description:item["Return"].Message,
+                  subtitle: item["Return"].Message,
+                  group: "CompanyCode "+item.CompanyCode
+                  };
+
+                  MessageList.push(message);
+                
+                });
+    
+                that.ViewModel.setProperty("/MessageList", MessageList);
+                
+                that.oTable.setBusy(false);
+              } catch (error) {
+                that.oTable.setBusy(false);
+                  console.error("At least one OData call failed:", error);
+                  that.ViewModel.setProperty("/MessageList", []);
+              }
+        
+             
+            } else {
+
+
+            }
+        },
+        emphasizedAction: "OK",
+        styleClass: sResponsivePaddingClasses,
+        dependentOn: this.getView()
+    });
+
+
+
+
+     
+ 
+
+     }else{ 
+
+     }
+      
+  },
     onPressConfirmQueue: async  function(oEvent){
      let getItemSelects = this.oTable.getSelectedItems();
      let QueueList = [];
      let MessageList = [];
       var that = this;
      if(getItemSelects.length > 0){
-      MessageBox.confirm("คุณแน่ใจที่ Confirm Queue นี้ ?", {
+      MessageBox.confirm("คุณแน่ใจที่จะ Confirm Queue นี้ ?", {
         title: "Confirm",
         actions: [sap.m.MessageBox.Action.OK, sap.m.MessageBox.Action.CLOSE],
         onClose: async function (sAction) {
@@ -545,6 +742,14 @@ sap.ui.define([
       
       // oEvent
     },
+     formatEdmTimeToString:function(oEdmTime) {
+      const ms = oEdmTime?.ms || 0;
+      const totalSeconds = ms / 1000;
+      const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const seconds = String(Math.floor(totalSeconds % 60)).padStart(2, '0');
+      return `${hours}:${minutes}:${seconds}`;
+    },
      mapMessageType:function(sapType) {
       const typeMap = {
           "S": "Success",
@@ -553,6 +758,17 @@ sap.ui.define([
           "I": "Information"
       };
       return typeMap[sapType] || "None"; // Default to 'None' if unknown type
+    },
+    mapExportType:function(sapType) {
+      const EdmType = exportLibrary.EdmType;
+      const typeMap = {
+          "Text": EdmType.Text,
+          "Date": "date",
+          "Number": EdmType.Number,
+          "Boolean":  EdmType.Boolean,
+          // "Time":  EdmType.Time
+      };
+      return typeMap[sapType] || EdmType.Text; // Default to 'None' if unknown type
     },
     onPressCreateQueue: function(oEvent){
       const getDefaultValue = (type) => {
@@ -997,23 +1213,43 @@ sap.ui.define([
         // true
         if(allTrue === true){
           this.CreateQueueView.close();
+          let MessageList = [];
               var PostDB = this.createOdata("QueueHeaderSet", HeaderProperty);
                   PostDB.then(function (data) {
                     console.log(data)
-                    MessageBox.success("หมายเลขคิว " + data.Queue, {
-                      title: "สร้างคิวสำเร็จ",
-                      actions: ["Copy to Clipboard", sap.m.MessageBox.Action.CLOSE],
-                      onClose: function (sAction) {
-                          if (sAction === "Copy to Clipboard") {
-                             navigator.clipboard.writeText(data.Queue);
-                              sap.m.MessageToast.show("Copied the text: "+data.Queue);
-                          } else {
-                          }
-                      },
-                      emphasizedAction: "Copy to Clipboard",
-                      styleClass: sResponsivePaddingClasses,
-                      dependentOn: this.getView()
-                  });
+                    let getDataMessage = data["NavItem"]["results"];
+                    if(getDataMessage && getDataMessage.length > 0){
+                      getDataMessage.forEach(item => {
+                        let message = {
+                          type: that.mapMessageType("S"),
+                          title:  "Queue "+item.Queue,
+                          description: "Material "+item["Data"].Material + " จำนวน "+item["Data"].Quantity  + " "+item["Data"].BaseUnit + " สร้าง Queue สำเร็จ",
+                          subtitle: "สร้าง Queue สำเร็จ ",
+                          group: "Material "+item["Data"].Material,
+                        };
+                        MessageList.push(message);
+                      });
+                    }
+
+                    
+                    // });
+        
+                    that.ViewModel.setProperty("/MessageList", MessageList);
+
+                  //   MessageBox.success("หมายเลขคิว " + data.Queue, {
+                  //     title: "สร้างคิวสำเร็จ",
+                  //     actions: ["Copy to Clipboard", sap.m.MessageBox.Action.CLOSE],
+                  //     onClose: function (sAction) {
+                  //         if (sAction === "Copy to Clipboard") {
+                  //            navigator.clipboard.writeText(data.Queue);
+                  //             sap.m.MessageToast.show("Copied the text: "+data.Queue);
+                  //         } else {
+                  //         }
+                  //     },
+                  //     emphasizedAction: "Copy to Clipboard",
+                  //     styleClass: sResponsivePaddingClasses,
+                  //     dependentOn: this.getView()
+                  // });
                      this.CreateQueueView.close();
                   }.bind(this)
                   ).catch(function (oError) { 
@@ -1108,6 +1344,7 @@ sap.ui.define([
         that._oDataModel.create("/" + EntityName, oVal, {
           success: (oData, response) => {
             console.log(response)
+            console.log(oData)
             if (response) {
     
             }
@@ -1223,6 +1460,7 @@ sap.ui.define([
     // this.oFilterBar.rerender();
     },
     _BidingView: function (){
+
       this._setBidingForm();
 
     },
@@ -1261,13 +1499,12 @@ sap.ui.define([
       var row = [];
       var setColumn;
       var setRow;
-      console.log(this.structureList)
-      // const filteredArray = this.structureList.UsedList.filter((obj) => obj.visible === true);
-
+   
       Object.entries(this.structureList.UsedList).forEach(([key, value]) => {
         setColumn = new Column({
           header: new Text({
             text: value.Label,
+            name: value.Name,
           }),
           demandPopin: true,
           popinDisplay: "Inline",
@@ -1275,6 +1512,8 @@ sap.ui.define([
           visible: value.Visible,
           importance: value.TableConfig.Importance,
           hAlign: value.TableConfig.hAlign,
+          width: value.TableConfig.width,
+          name: value.Name,
         });
         var setPath ;
         if(value.TableConfig.Data === true){
@@ -1610,6 +1849,7 @@ sap.ui.define([
 
 },
 handleMessageViewPress: function (oEvent) {
+  var that = this;
   var oBackButton = new sap.m.Button({
     icon: sap.ui.core.IconPool.getIconURI("nav-back"),
     visible: false,

@@ -488,7 +488,7 @@ sap.ui.define([
                     case "PurDoc":
                       case "PurItem":
                     let getQeueuType =  that.ViewModel.getProperty("/EditData/Data/QueueType");
-                    console.log(getQeueuType)
+                    console.log(that.ViewModel.getProperty("/EditData/Data/Supplier"))
                    if(getQeueuType === "1"){
                     oFilters.push(new Filter("Supplier", FilterOperator.EQ,that.ViewModel.getProperty("/EditData/Data/Supplier")));
   
@@ -550,6 +550,8 @@ sap.ui.define([
                               break;
                             case "Material":
                               if(path){
+                                that.ViewModel.setProperty(path+"/InspecType",data_f4.InspecType);
+                                that.ViewModel.setProperty(path+"/InspecTypeDes",data_f4.InspecTypeDes);
                                 that.ViewModel.setProperty(path+"/MaterialDes",data_f4.Description)
                                 that.ViewModel.setProperty(path+"/ActionCodeDes",data_f4.ActionCodeDes)
                                 that.ViewModel.setProperty(path+"/WasteNo",data_f4.WasteNo)
@@ -584,7 +586,7 @@ sap.ui.define([
                               break;
                             case "Driver":
                                 // that.QueueModel.setProperty("/Header/CompanyName",data_f4.CompanyName);
-                                that.ViewModel.setProperty("/EditData/Data/Driver",data_f4.PSPCard);
+                                that.ViewModel.setProperty("/EditData/Data/Driver",data_f4.NameFirst);
                              break;
                             case "DriverHelp":
                                   that.ViewModel.setProperty("/EditData/Data/DriverHelp",data_f4.PSPCard);
@@ -595,9 +597,12 @@ sap.ui.define([
                             
                                   if(path){
                                     
-      
+                                    that.ViewModel.setProperty(path+"/Data/BaseUnit",data_f4.BaseUnit);
+                                    that.ViewModel.setProperty(path+"/Data/Quantity",data_f4.Quantity);
                                     that.ViewModel.setProperty(path+"/Data/PurDoc",data_f4.PO);
                                     that.ViewModel.setProperty(path+"/Data/PurItem",data_f4.POItem);
+                                    that.ViewModel.setProperty(path+"/MaterialDes",data_f4.MaterialDesc)
+                                    that.ViewModel.setProperty(path+"/Data/Material",data_f4.Material)
                                   }                  
                                 //  break;
                              

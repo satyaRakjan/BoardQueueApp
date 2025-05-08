@@ -276,6 +276,10 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
                         { Label: "PODate", FieldName: "PODate", Type: "Text", Key: "", DescKey: '', Filter: "X" },
                         { Label: "Supplier", FieldName: "Supplier", Type: "Text", Key: "", DescKey: '', Filter: "X" },
                         { Label: "SupplierName", FieldName: "SupplierName", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                        { Label: "Material", FieldName: "Material", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                        { Label: "MaterialDesc", FieldName: "MaterialDesc", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                        { Label: "Quantity", FieldName: "Quantity", Type: "Text", Key: "", DescKey: '', Filter: "X" },
+                        { Label: "BaseUnit", FieldName: "BaseUnit", Type: "Text", Key: "", DescKey: '', Filter: "X" },
                         // { Label: "First Name", FieldName: "NameFirst", Type: "Text", Key: "", DescKey: '', Filter: "X" },
                         // { Label: "Last Name", FieldName: "NameLast", Type: "Text", Key: "", DescKey: '', Filter: "X" },
                         ];
