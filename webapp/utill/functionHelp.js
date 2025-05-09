@@ -415,6 +415,10 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
                     filterMode: false,
                     ok: function (oEvent) {
                         var oTable = oEvent.getSource().getTable();
+                        oTable.setVisibleRowCountMode("Fixed");
+                        // visibleRowCountMode:"Fixed",
+
+
                         // var aTokens = oEvent.getParameter("tokens");
                         // console.log("D", aTokens[0].getKey());
                         if (oTable.bindRows) {
@@ -501,6 +505,7 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
     
     
                         _oValueHelpDialog.getTableAsync().then(function (oTable) {
+                            oTable.setVisibleRowCountMode("Fixed");
                             oTable.setBusy(true);
                             if (oTable.bindRows) {
                                 oTable.getBinding("rows").filter(aFilters);
@@ -508,9 +513,11 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
                             if (oTable.bindItems) {
                                 oTable.getBinding("items").filter(aFilters);
                             }
-    
+                      
                             // This method must be called after binding update of the table.
+
                             _oValueHelpDialog.update();
+
                             oTable.setBusy(false);
                         });
                     }
@@ -522,6 +529,7 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
     
                 _oValueHelpDialog.setBusy(true);
                 _oValueHelpDialog.getTableAsync().then(async function (oTable) {
+                    oTable.setVisibleRowCountMode("Fixed");
                     // oTable.setBusy(true);
     
                     // Set the model for the table
@@ -648,7 +656,7 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
                     // that._oValueHelpDialog.setBusy(false);
                 }.bind(this));
     
-    
+      
                 _oValueHelpDialog.open();
     
             });

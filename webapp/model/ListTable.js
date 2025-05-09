@@ -343,7 +343,7 @@ function (JSONModel, Device,) {
             customControl:false
         }
     },{
-        Name : "MaterialDes",
+        Name : "MaterialDesc",
         Key : false,
         Type : String,
         Filter : false,
