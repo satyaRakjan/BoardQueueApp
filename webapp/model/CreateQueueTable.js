@@ -223,7 +223,7 @@ function (JSONModel, Device,) {
       { Name: "ActionCodeDes",require:false, width: "10rem", Label: "Action Code Des", Type: "String",valueHelp:true,Visible:true,Edited:false,Data:false },
       { Name: "DepartFrom",require:true, width: "5rem", Label: "Depart From", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:false },
       { Name: "DepartTo",require:false, width: "5rem", Label: "Depart To", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:false },
-      { Name: "InspecType",require:true, width: "5rem", Label: "InspecType", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:false },
+      { Name: "InspecType",require:false, width: "5rem", Label: "InspecType", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:false },
       { Name: "InspecTypeDes",require:false, width: "10rem", Label: "InspecType Des.", Type: "String",valueHelp:false,Visible:true,Edited:false,Data:false },
       { Name: "PurDoc",require:false, width: "10rem", Label: "PurDoc", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:true },
       { Name: "PurItem",require:false, width: "10rem", Label: "PurItem", Type: "String",valueHelp:true,Visible:true,Edited:true,Data:true },

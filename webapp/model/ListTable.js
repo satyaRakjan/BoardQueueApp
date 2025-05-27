@@ -14,7 +14,7 @@ function (JSONModel, Device,) {
         Visible : true,
         Label : "Status",
         TableConfig:{
-            RowType :"Text",
+            RowType :"Status",
             Importance:"High",
             hAlign:"Center",
             width:"auto",
