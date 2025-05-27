@@ -225,12 +225,22 @@
                 <Property Name="Queue" Type="Edm.String" Nullable="false" MaxLength="13" sap:unicode="false" sap:label="Queue No." sap:creatable="false" sap:updatable="false"/>
                 <Property Name="CompanyCode" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Company Code" sap:creatable="false" sap:updatable="false"/>
             </EntityType>
+            <EntityType Name="StatusHelp" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Name"/>
+                    <PropertyRef Name="StatusCode"/>
+                </Key>
+                <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="25" sap:unicode="false" sap:label="Name" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="StatusCode" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Status Code" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="StatusDesc" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Status Desc" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Color" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Color" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
             <ComplexType Name="HeaderData">
                 <Property Name="VehicleNameGRP" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="Carrier Name TMP" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="PaymentTerm" Type="Edm.String" Nullable="false" MaxLength="3" sap:label="Used Payment Term" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Driver" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="พนักงานขับรถ" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="Manifest" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Manifest No." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="PaymentTerm" Type="Edm.String" Nullable="false" MaxLength="3" sap:label="Used Payment Term" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ActionCode" Type="Edm.String" Nullable="false" MaxLength="3" sap:label="Action Code" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Manifest" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Manifest No." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="DriverHelp" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="พนักงานผู้ช่วย" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Plant" sap:creatable="false" sap:updatable="false"/>
                 <Property Name="PackageWeight" Type="Edm.Boolean" Nullable="false" sap:label="Calculation Package" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -396,6 +406,7 @@
                 <EntitySet Name="DriverHelpSet" EntityType="ZOB_RE_SRV.DriverHelp" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
                 <EntitySet Name="PoHelpSet" EntityType="ZOB_RE_SRV.PoHelp" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
                 <EntitySet Name="UnConfirmQueueSet" EntityType="ZOB_RE_SRV.UnConfirmQueue" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="StatusHelpSet" EntityType="ZOB_RE_SRV.StatusHelp" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
                 <AssociationSet Name="AssoItemSet" Association="ZOB_RE_SRV.AssoItem" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
                     <End EntitySet="QueueHeaderSet" Role="FromRole_AssoItem"/>
                     <End EntitySet="QueueItemSet" Role="ToRole_AssoItem"/>

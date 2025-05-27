@@ -153,7 +153,7 @@
             </Annotations>
 
 
-                <Annotations Target="SAP.QueueHeader/InspecType">
+            <Annotations Target="SAP.QueueHeader/InspecType">
                 <Annotation Term="Common.ValueList">
                     <Record Type="Common.ValueListType">
                         <PropertyValue Property="CollectionPath" String="InspecHelpSet"/>
@@ -164,7 +164,7 @@
                                     <PropertyValue Property="ValueListProperty" String="Description"/>
                                 </Record>
                                 <Record Type="Common.ValueListParameterInOut">
-                                    <PropertyValue Property="LocalDataProperty" PropertyPath="Supplier"/>
+                                    <PropertyValue Property="LocalDataProperty" PropertyPath="InspecType"/>
                                     <PropertyValue Property="ValueListProperty" String="InspecType"/>
                                 </Record>
                                  <!-- <Record Type="Common.ValueListParameterDisplayOnly">
@@ -175,6 +175,77 @@
                     </Record>
                 </Annotation>
             </Annotations>
+
+            
+            <Annotations Target="SAP.QueueHeader/QueueType">
+                <Annotation Term="Common.ValueList">
+                    <Record Type="Common.ValueListType">
+                        <PropertyValue Property="CollectionPath" String="QueueTypeHelpSet"/>
+                        <PropertyValue Property="SearchSupported" Bool="false"/>
+                        <PropertyValue Property="Parameters">
+                            <Collection>
+                                <Record Type="Common.ValueListParameterDisplayOnly">
+                                    <PropertyValue Property="ValueListProperty" String="Description"/>
+                                </Record>
+                                <Record Type="Common.ValueListParameterInOut">
+                                    <PropertyValue Property="LocalDataProperty" PropertyPath="QueueType"/>
+                                    <PropertyValue Property="ValueListProperty" String="QueueType"/>
+                                </Record>
+                                 <!-- <Record Type="Common.ValueListParameterDisplayOnly">
+                                    <PropertyValue Property="ValueListProperty" String="PostCode"/>
+                                </Record> -->
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+            </Annotations>
+
+            <Annotations Target="SAP.QueueHeader/Status">
+                <Annotation Term="Common.ValueList">
+                    <Record Type="Common.ValueListType">
+                        <PropertyValue Property="CollectionPath" String="StatusHelpSet" />
+                        <PropertyValue Property="SearchSupported" Bool="false"/>
+
+                        <PropertyValue Property="Parameters"  >
+                            <Collection>
+                                <Record Type="Common.ValueListParameterConstant">
+                                    <PropertyValue Property="Constant" String="ZOBREQUEUE" />
+                                    <PropertyValue Property="ValueListProperty" String="Name"/>
+                                </Record>
+                                <Record Type="Common.ValueListParameterDisplayOnly">
+                                    <PropertyValue Property="ValueListProperty" String="StatusDesc"/>
+                                </Record>
+                                <Record Type="Common.ValueListParameterInOut">
+                                    <PropertyValue Property="LocalDataProperty" PropertyPath="Status"/>
+                                    <PropertyValue Property="ValueListProperty" String="StatusCode"/>
+
+                                </Record>
+
+                         
+                            
+                           
+                                <Record Type="Common.ValueListParameterDisplayOnly">
+                                    <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Low"/>
+                                    <PropertyValue Property="ValueListProperty" String="Name"/>
+                                </Record>
+                                <!-- <Record Type="Common.ValueListParameterDisplayOnly">
+                                    <PropertyValue Property="ValueListProperty" String="Name"/>
+                                </Record> -->
+                                 <!-- <Record Type="Common.ValueListParameterDisplayOnly">
+                                    <PropertyValue Property="ValueListProperty" String="PostCode"/>
+                                </Record> -->
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+                
+            </Annotations>
+
+            
+
+
+        
+
 
 
         

@@ -25,6 +25,11 @@ function (JSONModel, Device,) {
             FilterType :"ComboBox",
             visibleInFilterBar:true,
             customControl:false
+
+            // Goup:"Second",
+            // FilterType :"ComboBox",
+            // visibleInFilterBar:true,
+            // customControl:false
         }
     },{
         Name : "StatusColor",
