@@ -517,15 +517,9 @@ sap.ui.define([
       });
     },
     onExport: function (oEvent) {
-      const aColumns = this.oTable.getColumns(); // Returns an array of Column objects
       let aExportCols = [];
       let oModel = [...this.ViewModel.getProperty("/QueueList")] // Replace with your model path
       const aExportData = oModel.map(oItem => {
-        console.log(oItem)
-        // const oCtx = oItem.getBindingContext();
-        // console.log(oCtx)
-        // const oData = oCtx.getObject();
-
         return {
           Status: oItem.Status,
           Queue: oItem.Queue,
@@ -542,7 +536,6 @@ sap.ui.define([
           Qty: oItem.Qty,
           Unit: oItem.Unit,
           Remark: oItem.Data.Remark,
-          // Add more fields as needed
         };
       });
       console.log(aExportData)
@@ -571,25 +564,7 @@ sap.ui.define([
         }
 
       })
-      // if (aItems.length > 0) {
-      //   // var aCells = aItems[0].getCells(); 
 
-      //   aColumns.forEach(function(oCol,i) {
-      //     // var oCell = aCells[i]; 
-      //     console.log(oCol)
-
-      //     if (oCol.getVisible() === true) {
-      //       var oHeader = oCol.getHeader();
-      //       console.log(oHeader)
-
-      //       if (oHeader && oHeader.getText) {
-
-      //       }
-      //     }
-
-      //   });
-      // } 
-      console.log(aExportData)
       if (oModel && oModel.length > 0) {
         var oSettings = {
           workbook: {
@@ -648,7 +623,7 @@ sap.ui.define([
                 });
 
                 that.ViewModel.setProperty("/MessageList", MessageList);
-
+                that.getFilterBarValue();
                 that.oTable.setBusy(false);
               } catch (error) {
                 that.oTable.setBusy(false);
@@ -716,6 +691,7 @@ sap.ui.define([
                 that.ViewModel.setProperty("/MessageList", MessageList);
 
                 that.oTable.setBusy(false);
+                that.getFilterBarValue();
               } catch (error) {
                 that.oTable.setBusy(false);
                 console.error("At least one OData call failed:", error);
@@ -1187,7 +1163,6 @@ sap.ui.define([
 
         }
       })
-      console.log(checkValidate)
 
       oTable.getRows().forEach(function (oElement) {
 
@@ -1269,6 +1244,7 @@ sap.ui.define([
             //     dependentOn: this.getView()
             // });
             this.CreateQueueView.close();
+            this.getFilterBarValue();
           }.bind(this)
           ).catch(function (oError) {
             MessageBox.error("Error");
@@ -1658,9 +1634,8 @@ sap.ui.define([
         PO: oCell.getProperty("Queue"),
       });
     },
-
-    onSearch: function () {
-      var aTableFilters = this.oFilterBar.getFilterGroupItems().reduce(function (aResult, oFilterGroupItem) {
+    getFilterBarValue : function () {
+         var aTableFilters = this.oFilterBar.getFilterGroupItems().reduce(function (aResult, oFilterGroupItem) {
         var oControl = oFilterGroupItem.getControl(), aFilters;
         console.log(oControl)
         console.log(oControl.getName())
@@ -1724,31 +1699,11 @@ sap.ui.define([
 
         this.refreshModel(filteredArray);
 
-        // var getOdata =   this.fetchOdata("QueueHeaderSet",false,[]);
-        // getOdata.then(function (data) { 
-        //   if(data.results){
-        //     console.log(data.results)
-        //     // this.getView().setModel(this._oDataModel);
-        //     this.ViewModel.setProperty("/QueueList", data.results);
-        //     this.ViewModel.refresh(true)
-        //   }
-
-
-        // }.bind(this))
-        // .catch(function (oError) {
-        //   console.error(oError);
-        // });
-
-        // this.oTable.getBinding("items").filter(aTableFilters);
-
       }
-      // var oFilterBar = this.getView().byId("dynamicFilterBar");
-      // var filterData = this.oFilterBar.getFilterData(); // Get entered values
-      // console.log(filterData)
-      // this.oRouter.navTo("RouteDetail", {
-      //   layout: fioriLibrary.LayoutType.TwoColumnsMidExpanded,
-      //   PO: "TEST",
-      // });
+
+    },
+    onSearch: function () {
+      this.getFilterBarValue();
     },
     _onTableUpate: function (event) {
       var getlistTitle = this.getView().byId("listTitle");
