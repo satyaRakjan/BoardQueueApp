@@ -47,7 +47,7 @@ sap.ui.define([
 
   return Controller.extend("zobre.controller.List", {
 
-    onInit() {
+    onInit: function() {
       this._oDataModel = this.getOwnerComponent().getModel("ZOBRE");
       this.structureList = this.getOwnerComponent().getModel("structureList");
       var that = this;
@@ -57,7 +57,7 @@ sap.ui.define([
       // this.ViewBtn = this.getView().byId("ListViewBtn");
       // this.DeleteBtn = this.getView().byId("ListDeleteBtn");
 
-      this._BidingFilter();
+       this._BidingFilter();
 
       this.createDialog();
 
@@ -77,7 +77,7 @@ sap.ui.define([
       });
       this.getView().setModel(oModel, "List");
       this._BidingView();
-      this.refreshModel([]);
+      this.refreshModel([],[]);
 
 
 
@@ -101,6 +101,33 @@ sap.ui.define([
       // this.oSmartVariantManagement.initialise(function () { }, this.oFilterBar,[]);
 
     },
+     onAfterRendering: function () {
+      // const oSmartFilterBar = this.byId("smartFilterBar");
+      // const oSmartVariantManagement = oSmartFilterBar.getVariantManagement();
+      // const sSelectedKey = oSmartVariantManagement.getSelectionKey();
+      // console.log(sSelectedKey)
+      // if(sSelectedKey === "*standard*" || sSelectedKey === "") {
+      //   console.log(this.oFilterBar)
+        
+      //   debugger
+        
+      //   const oControlConfig = this.oFilterBar._aFields;
+      //   if(oControlConfig && oControlConfig.length > 0) {
+      //     console.log("Control Config:", oControlConfig);
+      //     const aQueueDateItems = oControlConfig.find(function(item) {
+      //     return item.fieldName === "QueueDate";
+      //   });
+      //     if(aQueueDateItems){
+      //       console.log(aQueueDateItems)
+      //     } 
+      //   }
+   
+      // } 
+
+
+
+    },
+    
 
     onBeforeRouteMatched: function (oEvent) {
 
@@ -119,8 +146,7 @@ sap.ui.define([
       // this._setBidingForm(sTable1filter);
 
     },
-    refreshModel: function (sFilter) {
-      console.log(sFilter)
+    refreshModel: function (sFilter,bFilter) {
 
       this.ViewModel = this.getView().getModel("List");
 
@@ -142,7 +168,14 @@ sap.ui.define([
             console.log(data.results)
             // this.getView().setModel(this._oDataModel);
             this.ViewModel.setProperty("/QueueList", data.results);
-            this.ViewModel.refresh(true)
+            this.ViewModel.refresh(true);
+            this._setBidingForm(bFilter);
+              
+
+                      // TableList
+            //  oTable.getBinding("items").filter(sfilter);
+
+            // TableList
           }
 
 
@@ -152,6 +185,8 @@ sap.ui.define([
           });
 
       }
+
+
 
 
     },
@@ -1375,6 +1410,11 @@ sap.ui.define([
                   name: field.Name
                 });
 
+                if (field.Name === "Status") {
+
+
+                }
+
               } else if (field.FilterConfig.customControl === true) {
                 oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
                   key: field.Name,
@@ -1390,14 +1430,14 @@ sap.ui.define([
               }
               break;
             case "Time":
-
+              console.log(field.Name)
               oControl = new sap.ui.comp.smartfilterbar.ControlConfiguration({
                 key: field.Name,
                 visibleInAdvancedArea: true,
                 label: field.Label,
                 name: field.Name,
                 customControl: new sap.m.TimePicker({
-                  id: field.Name + "_DynamicDate",
+                  id: field.Name + "_DynamicTime",
                   name: field.Name,
                 })
               });
@@ -1416,7 +1456,7 @@ sap.ui.define([
                 customControl: new sap.m.DynamicDateRange({
                   id: field.Name + "_DynamicDate",
                   name: field.Name,
-                  value: { operator: "DATE", values: [new Date()] },
+                  // value: { operator: "DATE", values: [new Date()] },
                   standardOptions: [
                     "DATE", "TODAY", "YESTERDAY", "TOMORROW", "DATERANGE",
                     "THISWEEK", "LASTWEEK", "NEXTWEEK", "THISMONTH",
@@ -1449,16 +1489,21 @@ sap.ui.define([
 
       aControlConfigurations.forEach(function (oConfig) {
         that.oFilterBar.addControlConfiguration(oConfig);
+
+
+   
+
+
       });
 
       // this.oFilterBar.rerender();
     },
     _BidingView: function () {
 
-      this._setBidingForm();
+      this._setBidingForm([]);
 
     },
-    _setBidingForm: function () {
+    _setBidingForm: function (bFilter) {
       this.oTable.removeAllColumns();
       var getColumns = this.createTable("Column");
       Object.entries(getColumns).forEach(([key, value]) => {
@@ -1485,6 +1530,8 @@ sap.ui.define([
 
         oBinding.sort(oSorter);
       }
+      this.oTable.getBinding("items").filter(bFilter);
+
 
     },
     createTable: function (sType) {
@@ -1526,9 +1573,9 @@ sap.ui.define([
             setRow = new sap.m.ObjectStatus({
               // visible: vVisible,
               state: {
-                path: "List>StatusColor" ,
+                path: "List>StatusColor",
                 formatter: function (value) {
-                  console.log(value)
+                  // console.log(value)
                   // Return a ValueState based on your industry-specific status
                   switch (value) {
                     case "01":
@@ -1547,9 +1594,9 @@ sap.ui.define([
                 }
               },
               icon: {
-                path: "List>StatusColor" ,
+                path: "List>StatusColor",
                 formatter: function (value) {
-                  console.log(value)
+                  // console.log(value)
                   // Return a ValueState based on your industry-specific status
                   switch (value) {
                     case "01":
@@ -1634,9 +1681,9 @@ sap.ui.define([
         PO: oCell.getProperty("Queue"),
       });
     },
-    getFilterBarValue : function () {
-         var aTableFilters = this.oFilterBar.getFilterGroupItems().reduce(function (aResult, oFilterGroupItem) {
-        var oControl = oFilterGroupItem.getControl(), aFilters;
+    getFilterBarValue: function () {
+      var aTableFilters = this.oFilterBar.getFilterGroupItems().reduce(function ([aResult,bResult], oFilterGroupItem) {
+        let oControl = oFilterGroupItem.getControl(), aFilters ,sFilters ,aSelectedKeys;
         console.log(oControl)
         console.log(oControl.getName())
         if (oControl._getFieldViewMetadata && oControl._getFieldViewMetadata()) {
@@ -1686,18 +1733,39 @@ sap.ui.define([
 
 
           aResult.push(aFilters)
-        } else {
+        }else if(oControl.getName() === "QueueTime" || oControl.getName() === "QueueTimeTo"){
+             if( oControl.getValue &&  oControl.getValue()){
+                 aSelectedKeys = oControl.getValue();
+                let GetTimeFormat = functionHelp.FormatTime12hToMs(aSelectedKeys);
+                aFilters = new Filter({
+                  path: oFilterGroupItem.getName()+"/ms",
+                  operator: FilterOperator.EQ,
+                  value1: GetTimeFormat.ms,
+                });
 
-        }
+                bResult.push(aFilters);
+             }
+             
+
+        } else if (oControl.getSelectedKeys && oControl.getSelectedKeys()) {
+              aSelectedKeys = oControl.getSelectedKeys();
+              aSelectedKeys.map(function (sSelectedKey) {
+                aFilters = new Filter({
+                  path: oFilterGroupItem.getName(),
+                  operator: FilterOperator.EQ,
+                  value1: sSelectedKey,
+                });
+                aResult.push(aFilters);
+              });
+          }
 
 
-        return aResult;
-      }, []);
+        return [aResult,bResult];
+      }, [[],[]]);
       if (aTableFilters) {
         let filteredArray = aTableFilters.filter(item => item != null);
-        console.log(filteredArray)
 
-        this.refreshModel(filteredArray);
+        this.refreshModel(filteredArray[0],filteredArray[1]);
 
       }
 
@@ -1738,121 +1806,152 @@ sap.ui.define([
       // this.oFilterBar.fireFilterChange(oEvent);
     },
     fetchData: function () {
+        var aData = this.oFilterBar.getAllFilterItems().reduce(function (aResult, oFilterItem) {
 
-      var aData = this.oFilterBar.getAllFilterItems().reduce(function (aResult, oFilterItem) {
-        if (oFilterItem.getName() === "QueueDate") {
+                    aResult.push({
+                        groupName: oFilterItem.getGroupName(),
+                        fieldName: oFilterItem.getName(),
+                        fieldData: oFilterItem.getControl().getSelectedKeys()
+                    });
 
-
-          aResult.push({
-            groupName: oFilterItem.getGroupName(),
-            fieldName: oFilterItem.getName(),
-            fieldData: oFilterItem.getControl().getValue()
-          });
-        } else if (oFilterItem.getName() === "Plant") {
-          aResult.push({
-            groupName: oFilterItem.getGroupName(),
-            fieldName: oFilterItem.getName(),
-            fieldData: oFilterItem.getControl().getValue()
-          });
-        } else if (oFilterItem.getName() === "WorkCenter") {
-          var aTokens = oFilterItem.getControl().getTokens().map(function (oToken) {
-            return { key: oToken.getKey(), text: oToken.getText() };
-          });
-          aResult.push({
-            groupName: oFilterItem.getGroupName(),
-            fieldName: oFilterItem.getName(),
-            fieldData: aTokens
-          });
-          // 
-        } else if (oFilterItem.getControl().getSelectedKeys && oFilterItem.getControl().getSelectedKeys()) {
-          aResult.push({
-            groupName: oFilterItem.getGroupName(),
-            fieldName: oFilterItem.getName(),
-            fieldData: oFilterItem.getControl().getSelectedKeys()
-          });
-
-        }
-
-
-
-        return aResult;
-      }, []);
-      console.log(aData)
-      return aData;
+                    return aResult;
+                }, []);
+                console.log(aData)
+                return aData;
     },
     applyData: function (aData) {
-      console.log(aData)
-      aData.forEach(function (oDataObject) {
-
-        var oControl = this.oFilterBar.determineControlByName(oDataObject.fieldName, oDataObject.groupName);
-        if (oDataObject.fieldName === "QueueDate") {
-          var SetDate;
-          if (oDataObject.fieldData.values.length === 2) {
-            SetDate = {
-              operator: oDataObject.fieldData.operator, values: [new Date(oDataObject.fieldData.values[0]),
-              new Date(oDataObject.fieldData.values[1])]
-            };
-          } else {
-            SetDate = { operator: oDataObject.fieldData.operator, values: [new Date(oDataObject.fieldData.values[0])] };
-          }
-          oControl.setValue(SetDate);
-
-        } else if (oDataObject.fieldName === "Plant") {
-
-          oControl.setValue(oDataObject.fieldData);
-        } else if (oDataObject.fieldName === "WorkCenter") {
-
-          oControl.removeAllTokens();
-          oDataObject.fieldData.forEach(function (oTokenData) {
-            var oToken = new sap.m.Token({ key: oTokenData.text, text: oTokenData.text });
-            oControl.addToken(oToken);
-          });
-          // oControl.setTokens(oDataObject.fieldData);
-
-        } else if (oControl.getSelectedKeys && oControl.getSelectedKeys()) {
-          oControl.setSelectedKeys(oDataObject.fieldData);
-
-
-        }
-      }, this);
+            aData.forEach(function (oDataObject) {
+                    var oControl = this.oFilterBar.determineControlByName(oDataObject.fieldName, oDataObject.groupName);
+                    oControl.setSelectedKeys(oDataObject.fieldData);
+                }, this);
     },
 
     getFiltersWithValues: function () {
-      var aFiltersWithValue = this.oFilterBar.getFilterGroupItems().reduce(function (aResult, oFilterGroupItem) {
-        var oControl = oFilterGroupItem.getControl();
-        console.log(oControl)
+             var aFiltersWithValue = this.oFilterBar.getFilterGroupItems().reduce(function (aResult, oFilterGroupItem) {
+                    var oControl = oFilterGroupItem.getControl();
 
-        if (oControl.getName() === "QueueDate") {
-          aResult.push(oFilterGroupItem);
-        } else if (oControl.getName() === "Plant") {
-          aResult.push(oFilterGroupItem);
-          // aResult.push(oFilterGroupItem);
-        } else if (oControl.getName() === "WorkCenter") {
-          aResult.push(oFilterGroupItem);
-          // aResult.push(oFilterGroupItem);
+                    // if (oControl && oControl.getSelectedKeys && oControl.getSelectedKeys().length > 0) {
+                    //     aResult.push(oFilterGroupItem);
+                    // }
 
-        } else if (oControl && oControl.getSelectedKeys && oControl.getSelectedKeys().length > 0) {
-          aResult.push(oFilterGroupItem);
-        }
+                    var oControl = oFilterGroupItem.getControl();
+                    if (oControl.getId().indexOf('smart') > -1) {
+                        if (oControl && oControl.getRangeData && oControl.getTokens().length > 0) {
+                            aResult.push(oFilterGroupItem);
+                        }
+                    } else if (oControl.getId().indexOf('date') > -1) {
+                        if (oControl && oControl.getValue && oControl.getValue() !== undefined) {
+                            aResult.push(oFilterGroupItem);
+                        }
+                    } else if (oControl.getId().indexOf('input') > -1) {
+                        if (oControl && oControl.getValue && oControl.getValue() !== '') {
+                            aResult.push(oFilterGroupItem);
+                        }
+                    } else {
+                        if (oControl && oControl.getSelectedKeys && oControl.getSelectedKeys().length > 0) {
+                            aResult.push(oFilterGroupItem);
+                        }
+                    }
 
-        return aResult;
-      }, []);
-      console.log(aFiltersWithValue)
-      return aFiltersWithValue;
+                    return aResult;
+
+                }, []);
+                console.log(aFiltersWithValue)
+                return aFiltersWithValue;
     },
 
     _onCancelCreate: function (oEvent) {
       // var oDialog = this.getView().byId("mainDialog");
       this.CreateQueueView.close();
     },
-    onAfterVariantLoad: function () {
+    setDefualtStandard: async function(){
+      const oSmartFilterBar = this.byId("smartFilterBar");
+      const oSmartVariantManagement = oSmartFilterBar.getVariantManagement();
+      const sSelectedKey = oSmartVariantManagement.getSelectionKey();
+      console.log(sSelectedKey)
+      if(sSelectedKey === "*standard*" || sSelectedKey === "") {
+        console.log(this.oFilterBar)
+        
+        
+        let setControlQQueueDate= this.oFilterBar.getControlByKey("QueueDate");
+        let setControlQStatus= this.oFilterBar.getControlByKey("Status");
+        const oControlConfig = this.oFilterBar._aFields;
+   
+
+          if(setControlQQueueDate){
+            setControlQQueueDate.setValue({ operator: "DATE", values: [new Date()] }) ;
+          } 
+          if(setControlQStatus) {
+            var getOdata = await this.fetchOdata("StatusHelpSet", false, [
+              new Filter("Name", FilterOperator.EQ,"ZOBREQUEUE"),
+              new Filter("StatusCode", FilterOperator.NE,"19")
+            ]);
+            if(getOdata && getOdata.results && getOdata.results.length > 0) {
+                 getOdata.results.forEach(function (oItem) {    
+                     var oToken = new sap.m.Token({ key: oItem.StatusCode , text: oItem.StatusCode });
+                      setControlQStatus.addToken(oToken);
+                });
+            }
+         
+          }
+      
+   
+      } 
+    },
+    onInitialized: async function (oEvent) {
+        await this.setDefualtStandard();
+    },
+    onAfterVariantLoad:async function () {
       var oData, oCustomFieldData;
 
+
+
       if (this.oFilterBar) {
-        oData = this.oFilterBar.getFilterData();
+         await this.setDefualtStandard();
+
+     oData = this.oFilterBar.getFilterData();
+      const oSmartFilterBar = this.byId("smartFilterBar");
+      const oSmartVariantManagement = oSmartFilterBar.getVariantManagement();
+      const sSelectedKey = oSmartVariantManagement.getSelectionKey();
+      console.log(sSelectedKey)
+      if(sSelectedKey === "*standard*" || sSelectedKey === "") {
+
+      }
+
+        
+  
+   
+        let that = this;
+        console.log(oData)
         oCustomFieldData = oData["_CUSTOM"];
         console.log(oCustomFieldData)
-        if (oCustomFieldData) {
+        if (oCustomFieldData.getCustomField) {
+          oCustomFieldData.getCustomField.forEach(function(item, index) {
+            console.log(item)
+            if(item.Name){
+            let setControl = that.oFilterBar.getControlByKey(item.Name);
+            console.log(setControl)
+              if(item.Name === "QueueDate"){
+                let SetDate;
+                if (item.values && item.values.length === 2) {
+                  SetDate = {
+                    operator: item.operator, values: [new Date(item.values[0]),
+                    new Date(item.values[1])]
+                  };
+                } else {
+                  if (item.values && item.values.length === 1) {
+                    SetDate = { operator:item.operator, values: [new Date(item.values[0])] };
+
+                  }
+                }
+               setControl.setValue(SetDate);
+
+              }else if(item.Name === "QueueTime" || item.Name === "QueueTime"){
+                setControl.setValue(item.value);
+              }
+            }
+ 
+          });
           // this.delidate.setValue(oCustomFieldData.MyOwnFilter_QDate);
           // this.mcob_DocType.setSelectedKeys(oCustomFieldData.MyOwnFilter_Doctype);
           // this._oCustomSelect.setSelectedKey(oCustomFieldData.MyOwnRatingIndicator);
@@ -1866,18 +1965,93 @@ sap.ui.define([
       this._updateCustomFilter();
     },
     _updateCustomFilter: function () {
-      if (this.oFilterBar) {
-        var oData = this.oFilterBar.getFilterData();
-        if (oData) {
-          console.log(oData)
-          oData._CUSTOM = {
-            // MyOwnFilter_QDate: this.delidate.getValue(),
-            // MyOwnFilter_Doctype: this.mcob_DocType.getSelectedKeys(),
-            // tableSetting: this.getView().getModel(md_jsmodel).getProperty("/p13nSetting")
-          };
-        }
-        this.oFilterBar.setFilterData(oData, true);
-      }
+      var that = this;
+               try {
+                  if (this.oFilterBar) {
+                        var oData = this.oFilterBar.getFilterData();
+                        var aFilteredItems = this.oFilterBar.getAllFilterItems().filter(function(item) {
+                          return ["QueueDate", "QueueTime", "QueueTimeTo"].includes(item.getName());
+                        });
+                        console.log(aFilteredItems)
+                        
+                        // const getCustomField = aFilterItems.filter(item => {
+                        //   const aCustomData = item.getCustomData();
+                        //   return aCustomData && aCustomData.length > 0;
+                        // });
+                        const getCustomField = aFilteredItems.reduce((acc, item) => {
+                          // let aCustomData = item.getCustomData();
+                             console.log(item.getName())
+                          let setDateObj = {};
+                          let setControl = that.oFilterBar.getControlByKey(item.getName());
+                            if(setControl.getValue()){
+                                if( item.getName() === "QueueDate"){
+                                  setDateObj = { Name :item.getName(), operator: "", values: [] };
+                                  if (setControl.getValue().operator == "DATERANGE" ||
+                                      setControl.getValue().operator == "DATE"
+                                  ) {
+                                    setDateObj.operator = setControl.getValue().operator;
+                                    setDateObj.values = setControl.getValue().values;
+                                  } else {
+                                    var getDate = formatDateInput.calculateDateRanges(new Date());
+                                    setDateObj.operator = setControl.getValue().operator;
+                                    setDateObj.values = getDate[setControl.getValue().operator];
+                                  }
+                           
+
+                            }else if (item.getName() === "QueueTime" || item.getName() === "QueueTimeTo") {
+                              console.log(setControl.getValue())
+
+                               let GetTimeFormat = functionHelp.FormatTime12hToMs(setControl.getValue());
+                                  setDateObj = { Name :item.getName(), value: setControl.getValue() };
+                               
+                            }
+                            }
+                       
+                            acc.push(setDateObj);
+                          
+                          return acc;
+                        }, []);
+                        // const QueueDate = getCustomField.find(item => item.Name === "QueueDate");
+                        // const QueueTime = getCustomField.find(item => item.Name === "QueueTime");
+                        // const QueueTimeTo = getCustomField.find(item => item.Name === "QueueTimeTo");
+                      
+                        if (oData) {
+                          console.log(getCustomField)
+                          // const mapFilterValue = getCustomField.reduce((acc, item) => {
+                          //   console.log(that.getView().byId("QueueDate_DynamicDate"))
+                          //    var getByID =  that.getView().byId(item.ID);
+                          //     console.log(getByID)
+                          //     return acc;
+                          // }, []);
+
+                            oData._CUSTOM = {
+                              getCustomField
+                                // QueueDate:QueueDate,
+                                // QueueTime:QueueTime,
+                                // QueueTimeTo:QueueTimeTo,
+                                // tableSetting: this.getView().getModel(md_jsname).getProperty("/p13nSetting")
+                            };
+                        }
+                        this.oFilterBar.setFilterData(oData, true);
+                    }
+                } catch (error) {
+
+                }
+      // console.log(true)
+
+      
+      // if (this.oFilterBar) {
+      //   var oData = this.oFilterBar.getFilterData();
+      //   if (oData) {
+      //     console.log(oData)
+      //     oData._CUSTOM = {
+      //       // MyOwnFilter_QDate: this.delidate.getValue(),
+      //       // MyOwnFilter_Doctype: this.mcob_DocType.getSelectedKeys(),
+      //       // tableSetting: this.getView().getModel(md_jsmodel).getProperty("/p13nSetting")
+      //     };
+      //   }
+      //   this.oFilterBar.setFilterData(oData, true);
+      // }
 
     },
     handleMessageViewPress: function (oEvent) {

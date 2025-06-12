@@ -228,12 +228,7 @@
                                     <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Low"/>
                                     <PropertyValue Property="ValueListProperty" String="Name"/>
                                 </Record>
-                                <!-- <Record Type="Common.ValueListParameterDisplayOnly">
-                                    <PropertyValue Property="ValueListProperty" String="Name"/>
-                                </Record> -->
-                                 <!-- <Record Type="Common.ValueListParameterDisplayOnly">
-                                    <PropertyValue Property="ValueListProperty" String="PostCode"/>
-                                </Record> -->
+
                             </Collection>
                         </PropertyValue>
                     </Record>

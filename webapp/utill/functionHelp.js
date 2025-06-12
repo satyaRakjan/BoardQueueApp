@@ -4,6 +4,28 @@ sap.ui.define(["sap/ui/model/json/JSONModel","zobre/model/structure", "sap/ui/mo
     var HeaderStruc =  structure.structure().CreateQueueForm;
     var ItemsStruc =  structure.structure().CreateQueueTable;
     return {
+     FormatTime12hToMs: function (sEvent) {
+            console.log(sEvent)
+        
+            let [time, modifier] = sEvent.trim().split(/\s+/);  // e.g., ["2:03:13", "PM"]
+            console.log(modifier)
+            let [hours, minutes, seconds] = time.split(":").map(Number);
+
+            if (modifier === "PM" && hours < 12) {
+                hours += 12;
+            }
+            if (modifier === "AM" && hours === 12) {
+                hours = 0;
+            }
+            const numericValue = (hours * 3600 + minutes * 60 + seconds) * 1000;
+            console.log(numericValue)
+            const edmTime = {
+              ms: numericValue,
+              __edmType: "Edm.Time",
+            };
+            
+            return edmTime;
+    },
     formatTime: function (sEvent) {
         
             // Split the time string into hours, minutes, and seconds

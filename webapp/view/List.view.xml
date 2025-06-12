@@ -34,6 +34,7 @@
 						afterVariantLoad="onAfterVariantLoad"
 						persistencyKey="psKeyforincoming"
 						filterChange="onFilterChange"
+						initialized="onInitialized"
 					>
 			
 					</smartFilterBar:SmartFilterBar>
