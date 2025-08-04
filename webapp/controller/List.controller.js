@@ -727,16 +727,18 @@ sap.ui.define([
 
                 that.oTable.setBusy(false);
                 that.getFilterBarValue();
+                 that.oTable.removeSelections();
               } catch (error) {
                 that.oTable.setBusy(false);
                 console.error("At least one OData call failed:", error);
                 that.ViewModel.setProperty("/MessageList", []);
+                 that.oTable.removeSelections();
               }
 
 
             } else {
 
-
+              that.oTable.removeSelections();
             }
           },
           emphasizedAction: "OK",
@@ -1238,7 +1240,6 @@ sap.ui.define([
       if (ListItems.length > 0) {
         let allTrue = checkValidate.every(value => value === true);
         console.log(allTrue)
-        // true
         if (allTrue === true) {
           this.CreateQueueView.close();
           let MessageList = [];
@@ -1260,24 +1261,10 @@ sap.ui.define([
             }
 
 
-            // });
 
             that.ViewModel.setProperty("/MessageList", MessageList);
 
-            //   MessageBox.success("หมายเลขคิว " + data.Queue, {
-            //     title: "สร้างคิวสำเร็จ",
-            //     actions: ["Copy to Clipboard", sap.m.MessageBox.Action.CLOSE],
-            //     onClose: function (sAction) {
-            //         if (sAction === "Copy to Clipboard") {
-            //            navigator.clipboard.writeText(data.Queue);
-            //             sap.m.MessageToast.show("Copied the text: "+data.Queue);
-            //         } else {
-            //         }
-            //     },
-            //     emphasizedAction: "Copy to Clipboard",
-            //     styleClass: sResponsivePaddingClasses,
-            //     dependentOn: this.getView()
-            // });
+  
             this.CreateQueueView.close();
             this.getFilterBarValue();
           }.bind(this)

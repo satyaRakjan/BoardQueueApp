@@ -661,26 +661,42 @@ sap.ui.define([
         var that = this;
         let getColumns = this.helpMapColumn();
         // const filteredColumnData =  that.structureList.QueueTable.filter(item => item.Visible === true);
-
-
+        const getHeadeDetail = this.ViewModel.getProperty("/Detail");
+        // getHeadeDetail.ZM1 = "X";
         switch (getName) {
           case "View":
             this.ViewBtn.setVisible(false);
             this.EditBtn.setVisible(true);
             this.UndoBtn.setVisible(false);
             this.SaveBtn.setVisible(false);
+       
             this.bidingForm(getName);
             this.bidingTable(getName,getColumns);
 
             
               break;
           case "Edit":
-            this.ViewBtn.setVisible(true);
-            this.EditBtn.setVisible(false);
-            this.UndoBtn.setVisible(true);
-            this.SaveBtn.setVisible(true);
-            this.bidingForm(getName);
-            this.bidingTable(getName,getColumns);
+
+            if(getHeadeDetail.ZM1.length > 0){
+              MessageBox.error("ไม่สามารถแก้ไขได้เนื่องจาก มีการรับ ZM1 โปรดยกเลิกรายการ ZM1 ก่อนแก้ไข"); 
+
+              
+            }else{
+              if(getHeadeDetail.QueueType !== "01"){
+                MessageBox.error("ไม่สามารถแก้ไขได้เนื่องจาก คิวที่ต้องการแก้ไข ไม่ใช่คิวประเภท Used"); 
+              }else{
+              this.ViewBtn.setVisible(true);
+              this.EditBtn.setVisible(false);
+              this.UndoBtn.setVisible(true);
+              this.SaveBtn.setVisible(true);
+
+              this.bidingForm(getName);
+              this.bidingTable(getName,getColumns);
+              }
+
+            }
+       
+
 
               break;
   

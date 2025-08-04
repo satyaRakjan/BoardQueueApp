@@ -39,6 +39,7 @@
                 <Property Name="MaterialDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="MaterialDesc" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Qty" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Unit" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ZM1" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="ZM1" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <NavigationProperty Name="NavItem" Relationship="ZOB_RE_SRV.AssoItem" FromRole="FromRole_AssoItem" ToRole="ToRole_AssoItem"/>
             </EntityType>
             <EntityType Name="QueueItem" sap:content-version="1">
@@ -237,10 +238,10 @@
             </EntityType>
             <ComplexType Name="HeaderData">
                 <Property Name="VehicleNameGRP" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="Carrier Name TMP" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="Driver" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="พนักงานขับรถ" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="PaymentTerm" Type="Edm.String" Nullable="false" MaxLength="3" sap:label="Used Payment Term" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="ActionCode" Type="Edm.String" Nullable="false" MaxLength="3" sap:label="Action Code" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Driver" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="พนักงานขับรถ" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Manifest" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Manifest No." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ActionCode" Type="Edm.String" Nullable="false" MaxLength="3" sap:label="Action Code" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="DriverHelp" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="พนักงานผู้ช่วย" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Plant" sap:creatable="false" sap:updatable="false"/>
                 <Property Name="PackageWeight" Type="Edm.Boolean" Nullable="false" sap:label="Calculation Package" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>

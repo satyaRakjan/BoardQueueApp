@@ -16,7 +16,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Status",
             Importance:"High",
-            hAlign:"Center",
+            hAlign:"Begin",
             width:"auto",
             Data:false
         },
@@ -61,7 +61,7 @@ function (JSONModel, Device,) {
         TableConfig:{
             RowType :"Text",
             Importance:"High",
-            hAlign:"Center",
+            hAlign:"Begin",
             width:"14em",
             Data:false
         },
