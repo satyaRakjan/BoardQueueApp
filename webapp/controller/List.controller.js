@@ -146,7 +146,7 @@ sap.ui.define([
       // this._setBidingForm(sTable1filter);
 
     },
-    refreshModel: function (sFilter,bFilter) {
+    refreshModel:async function (sFilter,bFilter) {
 
       this.ViewModel = this.getView().getModel("List");
 
@@ -161,6 +161,7 @@ sap.ui.define([
       // 20250205
       //20240614
       // [new sap.ui.model.Filter("QueueDate", FilterOperator.EQ, "20240614"),]
+  
       if (sFilter.length > 0) {
         var getOdata = this.fetchOdata("QueueHeaderSet", false, sFilter);
         getOdata.then(function (data) {
@@ -2024,21 +2025,7 @@ sap.ui.define([
                 } catch (error) {
 
                 }
-      // console.log(true)
 
-      
-      // if (this.oFilterBar) {
-      //   var oData = this.oFilterBar.getFilterData();
-      //   if (oData) {
-      //     console.log(oData)
-      //     oData._CUSTOM = {
-      //       // MyOwnFilter_QDate: this.delidate.getValue(),
-      //       // MyOwnFilter_Doctype: this.mcob_DocType.getSelectedKeys(),
-      //       // tableSetting: this.getView().getModel(md_jsmodel).getProperty("/p13nSetting")
-      //     };
-      //   }
-      //   this.oFilterBar.setFilterData(oData, true);
-      // }
 
     },
     handleMessageViewPress: function (oEvent) {

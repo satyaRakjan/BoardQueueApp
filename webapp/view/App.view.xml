@@ -1,5 +1,5 @@
 <mvc:View controllerName="zobre.controller.App"
-    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:mvc="sap.ui.core.mvc" height="100%" displayBlock="true"
     xmlns="sap.m" xmlns:f="sap.f">
       <App id="App">
       <!-- List>/ProductionOrderListSet -->
